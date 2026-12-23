@@ -1,0 +1,2152 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="referrer" content="no-referrer" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>好好过日子 · 生活管家</title>
+<meta name="theme-color" content="#FBF7F0" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="好日子" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="description" content="好好过日子 · 生活管家：三餐、账本、家务、缴费、冰箱、身体、物品、日记，一站式打理日常小日子。" />
+
+<!-- PWA：全部使用相对路径，适配 GitHub Pages 子路径 -->
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+<link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
+<!-- 外部 CDN（离线失败不影响本地功能） -->
+<script src="https://edu-wenku.bdimg.com/v1/pc/abg/tools/tailwindcss_3.4.16-1781502288625.js"></script>
+<link href="https://edu-wenku.bdimg.com/v1/pc/tfchat/ppt/npm/%40fortawesome/ontawesome-free%406.5.1/css/all.min.css" rel="stylesheet" />
+<link href="https://edu-wenku.bdimg.com/v1/pc/tfchat/ppt/static/font-v1.css" rel="stylesheet" />
+
+<style>
+  body {
+    font-family: 'MiSans', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .font-heading {
+    font-family: 'MiSans', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  }
+  .page-slide {
+    position: relative;
+    margin-left: auto;
+    margin-right: auto;
+    box-sizing: border-box;
+    width: 100%;
+    overflow: hidden;
+  }
+  input, textarea, select, button {
+    -webkit-appearance: none;
+    appearance: none;
+    border-radius: 0;
+    font-family: inherit;
+  }
+  input:focus, textarea:focus, select:focus { outline: none; }
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-thumb { background: #D9C7A8; border-radius: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  .card-shadow {
+    box-shadow: 0 2px 12px rgba(143, 168, 136, 0.08), 0 1px 3px rgba(143, 168, 136, 0.06);
+  }
+  .card-shadow-hover:hover {
+    box-shadow: 0 4px 20px rgba(143, 168, 136, 0.14), 0 2px 6px rgba(143, 168, 136, 0.08);
+  }
+  .transition-soft { transition: all 0.25s ease; }
+  .line-through-custom { text-decoration: line-through; opacity: 0.5; }
+  .modal-overlay { background: rgba(60, 55, 45, 0.35); backdrop-filter: blur(2px); }
+  .ring-progress { transform: rotate(-90deg); }
+  .ring-progress circle { transition: stroke-dashoffset 0.6s ease; }
+  .tab-active { color: #6E8B6B; }
+  .tab-active .tab-icon { background: #E8DCC8; }
+  .fade-in { animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .todo-input {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    border: none;
+    border-bottom: 1.5px solid transparent;
+    border-radius: 0;
+    padding: 2px 0;
+    width: 100%;
+    font-size: 14px;
+    color: #4A4238;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .todo-input:focus {
+    border-bottom-color: #8FA888;
+    background: #FBF7F0;
+    border-radius: 6px;
+    padding: 2px 6px;
+  }
+  .todo-row { border-radius: 14px; transition: background 0.2s ease; }
+  .todo-row:hover { background: #FBF7F0; }
+  .todo-row.editing { background: #FBF7F0; }
+  .toast-tip {
+    position: fixed;
+    left: 50%;
+    bottom: 96px;
+    transform: translateX(-50%) translateY(10px);
+    background: rgba(74, 66, 56, 0.92);
+    color: #FBF7F0;
+    font-size: 12px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    z-index: 60;
+  }
+  .toast-tip.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .pwa-drawer {
+    transform: translateY(100%);
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .pwa-drawer.open { transform: translateY(0); }
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+</style>
+</head>
+<body>
+<div class="page-slide min-h-screen bg-[#FBF7F0]">
+  <div id="app" class="flex flex-col min-h-screen max-w-[1400px] mx-auto">
+    <!-- 离线提示条 -->
+    <div id="offline-bar" class="hidden bg-[#FDF0E8] border-b border-[#E8DCC8] text-[#D9A05B] text-[12px] px-4 py-2 text-center">
+      <i class="fas fa-wifi mr-1.5"></i>当前离线，数据已本地保存
+    </div>
+
+    <!-- 顶部品牌区 -->
+    <header class="px-4 pt-6 pb-2 md:px-8 md:pt-8">
+      <div class="flex items-end justify-between">
+        <div>
+          <h1 class="font-heading text-[26px] md:text-[32px] font-bold text-[#4A4238] tracking-wide leading-tight">好好过日子</h1>
+          <p id="greeting" class="text-[13px] md:text-[14px] text-[#8FA888] mt-1"></p>
+        </div>
+        <div class="hidden md:flex items-center gap-2 text-[13px] text-[#B8A88A]">
+          <i class="fas fa-leaf"></i>
+          <span>认真生活</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 主体内容区 -->
+    <main class="flex-1 px-4 md:px-8 pb-24 md:pb-8">
+      <!-- 首页概览 -->
+      <section id="view-home" class="view-section">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
+          <!-- 今日三餐 -->
+          <div class="md:col-span-2 bg-white rounded-[20px] p-5 card-shadow transition-soft card-shadow-hover">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="font-heading text-[16px] font-semibold text-[#4A4238]"><i class="fas fa-utensils text-[#8FA888] mr-2"></i>今日三餐</h2>
+              <span id="today-date-label" class="text-[12px] text-[#B8A88A]"></span>
+            </div>
+            <div class="grid grid-cols-3 gap-3" id="home-meals"></div>
+          </div>
+
+          <!-- 剩余预算 -->
+          <div class="bg-white rounded-[20px] p-5 card-shadow transition-soft card-shadow-hover flex flex-col items-center justify-center">
+            <h2 class="font-heading text-[16px] font-semibold text-[#4A4238] self-start mb-2"><i class="fas fa-wallet text-[#8FA888] mr-2"></i>剩余预算</h2>
+            <div class="relative w-[120px] h-[120px] my-2">
+              <svg class="ring-progress w-full h-full" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="#F0EAE0" stroke-width="10"/>
+                <circle id="budget-ring" cx="60" cy="60" r="52" fill="none" stroke="#8FA888" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="budget-remain" class="font-heading text-[22px] font-bold text-[#6E8B6B]">0</span>
+                <span class="text-[11px] text-[#B8A88A]">元剩余</span>
+              </div>
+            </div>
+            <p class="text-[12px] text-[#B8A88A]">本月总额 <span id="budget-total" class="text-[#8FA888] font-medium">0</span> 元</p>
+          </div>
+
+          <!-- 三件生活小事 -->
+          <div class="bg-white rounded-[20px] p-5 card-shadow transition-soft card-shadow-hover">
+            <div class="flex items-center justify-between mb-1">
+              <h2 class="font-heading text-[16px] font-semibold text-[#4A4238]"><i class="fas fa-check-circle text-[#8FA888] mr-2"></i>三件生活小事</h2>
+              <span id="todo-count" class="text-[12px] font-medium text-[#6E8B6B]">0/0</span>
+            </div>
+            <p class="text-[11px] text-[#B8A88A] mb-3">点击文字可编辑</p>
+            <ul id="home-todos" class="space-y-2.5"></ul>
+            <button id="add-todo-btn" onclick="startAddTodo()" class="mt-3 w-full py-2.5 rounded-[14px] border border-dashed border-[#D9C7A8] text-[13px] text-[#8FA888] transition-soft hover:bg-[#FBF7F0] hover:border-[#8FA888] flex items-center justify-center gap-1.5">
+              <i class="fas fa-plus text-[11px]"></i>添加一件小事
+            </button>
+          </div>
+
+          <!-- 办理提醒 -->
+          <div class="md:col-span-2 lg:col-span-4 bg-white rounded-[20px] p-5 card-shadow transition-soft card-shadow-hover">
+            <h2 class="font-heading text-[16px] font-semibold text-[#4A4238] mb-3"><i class="fas fa-bell text-[#8FA888] mr-2"></i>办理提醒</h2>
+            <div id="home-reminders" class="flex flex-wrap gap-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 模块1 今天吃什么 -->
+      <section id="view-meals" class="view-section hidden">
+        <div class="mt-4 space-y-4">
+          <div class="bg-white rounded-[20px] p-5 card-shadow">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="font-heading text-[17px] font-semibold text-[#4A4238]"><i class="fas fa-calendar-alt text-[#8FA888] mr-2"></i>一周菜单</h2>
+              <span class="text-[12px] text-[#B8A88A]">点击菜名可编辑</span>
+            </div>
+            <div id="week-menu" class="space-y-3"></div>
+          </div>
+          <div class="bg-white rounded-[20px] p-5 card-shadow">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="font-heading text-[17px] font-semibold text-[#4A4238]"><i class="fas fa-shopping-basket text-[#8FA888] mr-2"></i>购物清单</h2>
+              <button onclick="openShoppingModal()" class="text-[13px] text-[#6E8B6B] bg-[#E8DCC8]/50 px-3 py-1.5 rounded-full transition-soft hover:bg-[#E8DCC8]"><i class="fas fa-plus mr-1"></i>新增</button>
+            </div>
+            <ul id="shopping-list" class="space-y-2"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 模块2 小日子账本 -->
+      <section id="view-ledger" class="view-section hidden">
+        <div class="mt-4 grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 bg-white rounded-[20px] p-5 card-shadow">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="font-heading text-[17px] font-semibold text-[#4A4238]"><i class="fas fa-book text-[#8FA888] mr-2"></i>收支记录</h2>
+              <button onclick="openLedgerModal()" class="text-[13px] text-[#6E8B6B] bg-[#E8DCC8]/50 px-3 py-1.5 rounded-full transition-soft hover:bg-[#E8DCC8]"><i class="fas fa-plus mr-1"></i>记一笔</button>
+            </div>
+            <ul id="ledger-list" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></ul>
+          </div>
+          <div class="space-y-4">
+            <div class="bg-white rounded-[20px] p-5 card-shadow">
+              <h2 class="font-heading text-[16px] font-semibold text-[#4A4238] mb-3"><i class="fas fa-chart-pie text-[#8FA888] mr-2"></i>分类统计</h2>
+              <div id="category-stats" class="space-y-2.5"></div>
+            </div>
+            <div class="bg-white rounded-[20px] p-5 card-shadow">
+              <h2 class="font-heading text-[16px] font-semibold text-[#4A4238] mb-3"><i class="fas fa-bullseye text-[#8FA888] mr-2"></i>月度预算</h2>
+              <div class="flex items-center gap-2 mb-3">
+                <input id="budget-input" type="number" class="flex-1 bg-[#FBF7F0] rounded-xl px-3 py-2 text-[14px] text-[#4A4238] border border-[#E8DCC8]" placeholder="设置预算">
+                <button onclick="saveBudget()" class="text-[13px] text-white bg-[#8FA888] px-4 py-2 rounded-xl transition-soft hover:bg-[#6E8B6B]">保存</button>
+              </div>
+              <div class="w-full h-3 bg-[#F0EAE0] rounded-full overflow-hidden">
+                <div id="budget-bar" class="h-full bg-[#8FA888] rounded-full transition-soft" style="width:0%"></div>
+              </div>
+              <p class="text-[12px] text-[#B8A88A] mt-2">已用 <span id="budget-used" class="text-[#D9A05B]">0</span> / <span id="budget-total-2">0</span> 元</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 模块3 家务轮值表 -->
+      <section id="view-chores" class="view-section hidden">
+        <div class="mt-4 bg-white rounded-[20px] p-5 card-shadow">
+          <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+            <h2 class="font-heading text-[17px] font-semibold text-[#4A4238]"><i class="fas fa-broom text-[#8FA888] mr-2"></i>家务轮值表</h2>
+            <div class="flex items-center gap-2">
+              <select id="chore-filter" onchange="renderChores()" class="text-[13px] bg-[#FBF7F0] rounded-xl px-3 py-1.5 text-[#4A4238] border border-[#E8DCC8]">
+                <option value="all">全部周期</option>
+                <option value="每周">每周</option>
+                <option value="双周">双周</option>
+                <option value="一次性">一次性</option>
+              </select>
+              <button onclick="openChoreModal()" class="text-[13px] text-[#6E8B6B] bg-[#E8DCC8]/50 px-3 py-1.5 rounded-full transition-soft hover:bg-[#E8DCC8]"><i class="fas fa-plus mr-1"></i>新增</button>
+            </div>
+          </div>
+          <ul id="chore-list" class="space-y-2.5"></ul>
+        </div>
+      </section>
+
+      <!-- 模块4 生活缴费站 -->
+      <section id="view-bills" class="view-section hidden">
+        <div class="mt-4 bg-white rounded-[20px] p-5 card-shadow">
+          <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+            <h2 class="font-heading text-[17px] font-semibold text-[#4A4238]"><i class="fas fa-file-invoice-dollar text-[#8FA888] mr-2"></i>生活缴费站</h2>
+            <div class="flex items-center gap-2">
+              <select id="bill-filter" onchange="renderBills()" class="text-[13px] bg-[#FBF7F0] rounded-xl px-3 py-1.5 text-[#4A4238] border border-[#E8DCC8]">
+                <option value="all">全部类型</option>
+                <option value="房租">房租</option>
+                <option value="水电燃气">水电燃气</option>
+                <option value="宽带">宽带</option>
+                <option value="会员续费">会员续费</option>
+              </select>
+              <button onclick="openBillModal()" class="text-[13px] text-[#6E8B6B] bg-[#E8DCC8]/50 px-3 py-1.5 rounded-full transition-soft hover:bg-[#E8DCC8]"><i class="fas fa-plus mr-1"></i>新增</button>
+            </div>
+          </div>
+          <ul id="bill-list" class="space-y-2.5"></ul>
+        </div>
+      </section>
+
+      <!-- 模块5 冰箱库存簿 -->
+      <section id="view-fridge" class="view-section hidden">
+        <div class="mt-4 bg-white rounded-[20px] p-5 card-shadow">
+          <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+            <h2 class="font-heading text-[17px] font-semibold text-[#4A4238]"><i class="fas fa-snowflake text-[#8FA888] mr-2"></i>冰箱库存簿</h2>
+            <div class="flex items-center gap-2">
+              <select id="fridge-filter" onchange="renderFridge()" class="text-[13px] bg-[#FBF7F0] rounded-xl px-3 py-1.5 text-[#4A4238] border border-[#E8DCC8]">
+                <option value="all">全部</option>
+                <option value="expiring">临期</option>
+                <option value="expired">已过期</option>
+              </select>
+              <button onclick="openFridgeModal()" class="text-[13px] text-[#6E8B6B] bg-[#E8DCC8]/50 px-3 py-1.5 rounded-full transition-soft hover:bg-[#E8DCC8]"><i class="fas fa-plus mr-1"></i>新增</button>
+            </div>
+          </div>
+          <div id="fridge-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- 模块6 身体照顾计划 -->
+      <section id="view-health" class="view-section hidden">
+        <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white rounded-[20px] p-5 card-shadow">
+            <h2 class="font-heading text-[16px] font-semibold text-[#4A4238] mb-3"><i class="fas fa-tint text-[#8FA888] mr-2"></i>喝水计数</h2>
+            <div class="flex items-center gap-3 mb-3">
+              <div id="water-cups" class="flex gap-1.5 flex-wrap"></div>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-[13px] text-[#B8A88A]">目标 8 杯</span>
+              <span id="water-count" class="text-[14px] font-semibold text-[#6E8B6B]">0 / 8</span>
+            </div>
+            <div class="w-full h-2.5 bg-[#F0EAE0] rounded-full overflow-hidden mt-2">
+              <div id="water-bar" class="h-full bg-[#8FA888] rounded-full transition-soft" style="width:0%"></div>
+            </div>
+          </div>
+          <div class="bg-white rounded-[20px] p-5 card-shadow">
+            <h2 class="font-heading text-[16px] font-semibold text-[#4A4238] mb-3"><i class="fas fa-moon text-[#8FA888] mr-2"></i>睡眠记录</h2>
+            <div class="flex items-center gap-2 mb-3">
+              <input id="sleep-hours" type="number" step="0.5" class="flex-1 bg-[#FBF7F0] rounded-xl px-3 py-2 text-[14px] text-[#4A4238] border border-[#E8DCC8]" placeholder="睡眠小时数">
+              <button onclick="saveSleep()" class="text-[13px] text-white bg-[#8FA888] px-4 py-2 rounded-xl transition-soft hover:bg-[#6E8B6B]">记录</button>
+            </div>
+            <div id="sleep-history" class="space-y-1.5 max-h-[100px] overflow-y-auto"></div>
+          </div>
+          <div class="bg-white rounded-[20px] p-5 card-shadow">
+            <h2 class="font-heading text-[16px] font-semibold text-[#4A4238] mb-3"><i class="fas fa-running text-[#8FA888] mr-2"></i>运动打卡</h2>
+            <div class="flex items-center gap-2 mb-3">
+              <input id="exercise-name" type="text" class="flex-1 bg-[#FBF7F0] rounded-xl px-3 py-2 text-[14px] text-[#4A4238] border border-[#E8DCC8]" placeholder="运动项目">
+              <input id="exercise-duration" type="number" class="w-20 bg-[#FBF7F0] rounded-xl px-3 py-2 text-[14px] text-[#4A4238] border border-[#E8DCC8]" placeholder="分钟">
+              <button onclick="saveExercise()" class="text-[13px] text-white bg-[#8FA888] px-3 py-2 rounded-xl transition-soft hover:bg-[#6E8B6B]">打卡</button>
+            </div>
+            <div id="exercise-history" class="space-y-1.5 max-h-[100px] overflow-y-auto"></div>
+          </div>
+          <div class="bg-white rounded-[20px] p-5 card-shadow">
+            <h2 class="font-heading text-[16px] font-semibold text-[#4A4238] mb-3"><i class="fas fa-star text-[#8FA888] mr-2"></i>每日习惯</h2>
+            <ul id="habit-list" class="space-y-2"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 模块7 家庭物品档案 -->
+      <section id="view-items" class="view-section hidden">
+        <div class="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white rounded-[20px] p-5 card-shadow">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="font-heading text-[16px] font-semibold text-[#4A4238]"><i class="fas fa-boxes text-[#8FA888] mr-2"></i>日用品库存</h2>
+              <button onclick="openItemModal()" class="text-[13px] text-[#6E8B6B] bg-[#E8DCC8]/50 px-3 py-1.5 rounded-full transition-soft hover:bg-[#E8DCC8]"><i class="fas fa-plus mr-1"></i>新增</button>
+            </div>
+            <ul id="item-list" class="space-y-2"></ul>
+          </div>
+          <div class="space-y-4">
+            <div class="bg-white rounded-[20px] p-5 card-shadow">
+              <h2 class="font-heading text-[16px] font-semibold text-[#4A4238] mb-3"><i class="fas fa-clipboard-list text-[#8FA888] mr-2"></i>补货清单</h2>
+              <ul id="restock-list" class="space-y-2"></ul>
+            </div>
+            <div class="bg-white rounded-[20px] p-5 card-shadow">
+              <h2 class="font-heading text-[16px] font-semibold text-[#4A4238] mb-3"><i class="fas fa-map-marker-alt text-[#8FA888] mr-2"></i>物品位置</h2>
+              <ul id="location-list" class="space-y-2"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 模块8 日子收藏夹 -->
+      <section id="view-diary" class="view-section hidden">
+        <div class="mt-4 space-y-4">
+          <div class="bg-white rounded-[20px] p-5 card-shadow">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="font-heading text-[17px] font-semibold text-[#4A4238]"><i class="fas fa-book-open text-[#8FA888] mr-2"></i>日子收藏夹</h2>
+              <button onclick="openDiaryModal()" class="text-[13px] text-[#6E8B6B] bg-[#E8DCC8]/50 px-3 py-1.5 rounded-full transition-soft hover:bg-[#E8DCC8]"><i class="fas fa-plus mr-1"></i>写日记</button>
+            </div>
+            <div id="diary-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 底部标签栏 -->
+    <nav class="fixed bottom-0 left-0 right-0 md:static md:mt-4 bg-white/95 backdrop-blur-md border-t border-[#E8DCC8]/60 md:border md:rounded-[20px] md:mx-8 md:mb-6 z-40">
+      <div class="flex items-center justify-around md:justify-center md:gap-8 py-2 md:py-3 max-w-[1400px] mx-auto">
+        <button onclick="switchView('home')" data-view="home" class="tab-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl transition-soft tab-active">
+          <span class="tab-icon w-8 h-8 flex items-center justify-center rounded-full transition-soft"><i class="fas fa-home text-[15px]"></i></span>
+          <span class="text-[11px] font-medium">首页</span>
+        </button>
+        <button onclick="switchView('ledger')" data-view="ledger" class="tab-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl transition-soft text-[#B8A88A]">
+          <span class="tab-icon w-8 h-8 flex items-center justify-center rounded-full transition-soft"><i class="fas fa-book text-[15px]"></i></span>
+          <span class="text-[11px] font-medium">账本</span>
+        </button>
+        <button onclick="switchView('fridge')" data-view="fridge" class="tab-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl transition-soft text-[#B8A88A]">
+          <span class="tab-icon w-8 h-8 flex items-center justify-center rounded-full transition-soft"><i class="fas fa-snowflake text-[15px]"></i></span>
+          <span class="text-[11px] font-medium">冰箱</span>
+        </button>
+        <button onclick="switchView('diary')" data-view="diary" class="tab-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl transition-soft text-[#B8A88A]">
+          <span class="tab-icon w-8 h-8 flex items-center justify-center rounded-full transition-soft"><i class="fas fa-heart text-[15px]"></i></span>
+          <span class="text-[11px] font-medium">日子</span>
+        </button>
+        <button onclick="toggleMoreMenu()" class="tab-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl transition-soft text-[#B8A88A]">
+          <span class="tab-icon w-8 h-8 flex items-center justify-center rounded-full transition-soft"><i class="fas fa-ellipsis-h text-[15px]"></i></span>
+          <span class="text-[11px] font-medium">更多</span>
+        </button>
+      </div>
+      <!-- 更多菜单 -->
+      <div id="more-menu" class="hidden absolute bottom-full left-0 right-0 mb-2 mx-4 bg-white rounded-[20px] card-shadow p-3 grid grid-cols-4 gap-2 md:mx-8">
+        <button onclick="switchView('meals');toggleMoreMenu()" class="flex flex-col items-center gap-1 py-2 rounded-xl transition-soft hover:bg-[#FBF7F0]">
+          <span class="w-9 h-9 flex items-center justify-center rounded-full bg-[#E8DCC8]/60"><i class="fas fa-utensils text-[14px] text-[#6E8B6B]"></i></span>
+          <span class="text-[11px] text-[#4A4238]">吃什么</span>
+        </button>
+        <button onclick="switchView('chores');toggleMoreMenu()" class="flex flex-col items-center gap-1 py-2 rounded-xl transition-soft hover:bg-[#FBF7F0]">
+          <span class="w-9 h-9 flex items-center justify-center rounded-full bg-[#E8DCC8]/60"><i class="fas fa-broom text-[14px] text-[#6E8B6B]"></i></span>
+          <span class="text-[11px] text-[#4A4238]">家务</span>
+        </button>
+        <button onclick="switchView('bills');toggleMoreMenu()" class="flex flex-col items-center gap-1 py-2 rounded-xl transition-soft hover:bg-[#FBF7F0]">
+          <span class="w-9 h-9 flex items-center justify-center rounded-full bg-[#E8DCC8]/60"><i class="fas fa-file-invoice-dollar text-[14px] text-[#6E8B6B]"></i></span>
+          <span class="text-[11px] text-[#4A4238]">缴费</span>
+        </button>
+        <button onclick="switchView('health');toggleMoreMenu()" class="flex flex-col items-center gap-1 py-2 rounded-xl transition-soft hover:bg-[#FBF7F0]">
+          <span class="w-9 h-9 flex items-center justify-center rounded-full bg-[#E8DCC8]/60"><i class="fas fa-heartbeat text-[14px] text-[#6E8B6B]"></i></span>
+          <span class="text-[11px] text-[#4A4238]">身体</span>
+        </button>
+        <button onclick="switchView('items');toggleMoreMenu()" class="flex flex-col items-center gap-1 py-2 rounded-xl transition-soft hover:bg-[#FBF7F0]">
+          <span class="w-9 h-9 flex items-center justify-center rounded-full bg-[#E8DCC8]/60"><i class="fas fa-boxes text-[14px] text-[#6E8B6B]"></i></span>
+          <span class="text-[11px] text-[#4A4238]">物品</span>
+        </button>
+        <button onclick="openPwaGuide(true);toggleMoreMenu()" class="flex flex-col items-center gap-1 py-2 rounded-xl transition-soft hover:bg-[#FBF7F0]">
+          <span class="w-9 h-9 flex items-center justify-center rounded-full bg-[#E8DCC8]/60"><i class="fas fa-mobile-alt text-[14px] text-[#6E8B6B]"></i></span>
+          <span class="text-[11px] text-[#4A4238]">装进手机</span>
+        </button>
+        <button onclick="openBackupPanel();toggleMoreMenu()" class="flex flex-col items-center gap-1 py-2 rounded-xl transition-soft hover:bg-[#FBF7F0]">
+          <span class="w-9 h-9 flex items-center justify-center rounded-full bg-[#E8DCC8]/60"><i class="fas fa-database text-[14px] text-[#6E8B6B]"></i></span>
+          <span class="text-[11px] text-[#4A4238]">数据备份</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+</div>
+
+<!-- 弹窗容器 -->
+<div id="modal-container" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-overlay">
+  <div id="modal-content" class="bg-white rounded-[20px] w-full max-w-md max-h-[85vh] overflow-y-auto p-5 card-shadow fade-in"></div>
+</div>
+
+<!-- PWA 引导抽屉 -->
+<div id="pwa-guide" class="fixed inset-0 z-[70] hidden">
+  <div id="pwa-guide-mask" class="absolute inset-0 bg-[#3C372D]/35" onclick="dismissPwaGuide()"></div>
+  <div id="pwa-guide-panel" class="pwa-drawer absolute bottom-0 left-0 right-0 bg-white rounded-t-[24px] p-5 pb-7 max-w-[520px] mx-auto card-shadow">
+    <div class="w-10 h-1 bg-[#E8DCC8] rounded-full mx-auto mb-4"></div>
+    <div class="rounded-[18px] bg-[#FBF7F0] border border-[#E8DCC8] p-4 flex items-center gap-3 mb-4">
+      <div class="w-14 h-14 rounded-[16px] bg-[#E8DCC8] flex items-center justify-center shrink-0">
+        <i class="fas fa-leaf text-[24px] text-[#6E8B6B]"></i>
+      </div>
+      <div class="min-w-0">
+        <p class="font-heading text-[15px] font-semibold text-[#4A4238]">好好过日子</p>
+        <p class="text-[12px] text-[#B8A88A] mt-0.5">三餐、账本、家务、日子，随手打理</p>
+      </div>
+    </div>
+    <h3 class="font-heading text-[18px] font-semibold text-[#4A4238] mb-1.5">把好日子装进手机</h3>
+    <p id="pwa-guide-desc" class="text-[13px] text-[#8FA888] leading-relaxed mb-4">添加到主屏幕后，像 App 一样打开，断网也能查看已保存的内容。</p>
+    <div id="pwa-ios-steps" class="hidden mb-4 rounded-[16px] bg-[#FBF7F0] border border-[#E8DCC8] p-3.5 space-y-2">
+      <div class="flex items-center gap-2.5 text-[13px] text-[#4A4238]">
+        <span class="w-6 h-6 rounded-full bg-[#E8DCC8] flex items-center justify-center text-[11px] text-[#6E8B6B] shrink-0">1</span>
+        <span>点底部 <i class="fas fa-arrow-up-from-bracket text-[#6E8B6B] mx-0.5"></i> 分享按钮</span>
+      </div>
+      <div class="flex items-center gap-2.5 text-[13px] text-[#4A4238]">
+        <span class="w-6 h-6 rounded-full bg-[#E8DCC8] flex items-center justify-center text-[11px] text-[#6E8B6B] shrink-0">2</span>
+        <span>选择「添加到主屏幕」</span>
+      </div>
+      <div class="flex items-center gap-2.5 text-[13px] text-[#4A4238]">
+        <span class="w-6 h-6 rounded-full bg-[#E8DCC8] flex items-center justify-center text-[11px] text-[#6E8B6B] shrink-0">3</span>
+        <span>点右上角「添加」即可</span>
+      </div>
+    </div>
+    <div class="flex gap-2">
+      <button onclick="dismissPwaGuide()" class="flex-1 py-2.5 rounded-xl text-[14px] text-[#8FA888] bg-[#FBF7F0] border border-[#E8DCC8] transition-soft hover:bg-[#E8DCC8]/50">以后再说</button>
+      <button id="pwa-install-btn" onclick="triggerPwaInstall()" class="hidden flex-1 py-2.5 rounded-xl text-[14px] text-white bg-[#8FA888] transition-soft hover:bg-[#6E8B6B]">立即安装</button>
+    </div>
+  </div>
+</div>
+
+<!-- 轻提示 -->
+<div id="toast" class="toast-tip"></div>
+
+<script>
+/* ============================================================
+ * 好好过日子 · 生活管家
+ * 数据全部保存在 localStorage，前缀 haohao_
+ * ============================================================ */
+
+const PREFIX = 'haohao_';
+const STORE = {
+  get(key, fallback) {
+    try {
+      const v = localStorage.getItem(PREFIX + key);
+      return v ? JSON.parse(v) : fallback;
+    } catch (e) { return fallback; }
+  },
+  set(key, val) {
+    try { localStorage.setItem(PREFIX + key, JSON.stringify(val)); } catch (e) {}
+  }
+};
+
+const TODAY = new Date();
+const TODAY_STR = fmtDate(TODAY);
+
+function fmtDate(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+function parseDate(s) {
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+function daysBetween(a, b) {
+  return Math.round((parseDate(b) - parseDate(a)) / 86400000);
+}
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function escapeAttr(s) {
+  return String(s).replace(/"/g, '&quot;').replace(/</g, '&lt;');
+}
+
+/* ---------- 轻提示 ---------- */
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 1600);
+}
+
+/* ---------- 初始化示例数据 ---------- */
+function initData() {
+  if (localStorage.getItem(PREFIX + 'inited')) return;
+  STORE.set('meals', {
+    '周一': { '早': '燕麦粥配水果', '午': '番茄鸡蛋面', '晚': '清炒时蔬+米饭' },
+    '周二': { '早': '全麦吐司+牛奶', '午': '鸡胸肉沙拉', '晚': '红烧豆腐+青菜' },
+    '周三': { '早': '豆浆油条', '午': '牛肉盖饭', '晚': '紫菜蛋花汤+馒头' },
+    '周四': { '早': '酸奶麦片', '午': '三明治', '晚': '清蒸鱼+西兰花' },
+    '周五': { '早': '煎蛋+吐司', '午': '咖喱鸡饭', '晚': '番茄牛腩面' },
+    '周六': { '早': '小笼包+豆浆', '午': '火锅', '晚': '剩菜拼盘' },
+    '周日': { '早': 'brunch拼盘', '午': '意面', '晚': '蔬菜汤+烤面包' }
+  });
+  STORE.set('shopping', [
+    { id: uid(), name: '鸡蛋', done: false },
+    { id: uid(), name: '牛奶', done: true },
+    { id: uid(), name: '西兰花', done: false },
+    { id: uid(), name: '鸡胸肉', done: false }
+  ]);
+  STORE.set('ledger', [
+    { id: uid(), amount: 35, type: 'expense', category: '餐饮', date: TODAY_STR, note: '午餐外卖' },
+    { id: uid(), amount: 120, type: 'expense', category: '日用', date: TODAY_STR, note: '超市采购' },
+    { id: uid(), amount: 8000, type: 'income', category: '工资', date: TODAY_STR, note: '本月工资' },
+    { id: uid(), amount: 45, type: 'expense', category: '交通', date: TODAY_STR, note: '打车' },
+    { id: uid(), amount: 68, type: 'expense', category: '餐饮', date: TODAY_STR, note: '朋友聚餐' }
+  ]);
+  STORE.set('budget', 5000);
+  STORE.set('chores', [
+    { id: uid(), name: '拖地', person: '我', cycle: '每周', lastDone: TODAY_STR },
+    { id: uid(), name: '擦窗户', person: '室友', cycle: '双周', lastDone: TODAY_STR },
+    { id: uid(), name: '清理冰箱', person: '我', cycle: '每周', lastDone: TODAY_STR },
+    { id: uid(), name: '换床单', person: '我', cycle: '双周', lastDone: TODAY_STR }
+  ]);
+  const d7 = new Date(TODAY); d7.setDate(d7.getDate() + 7);
+  const d5 = new Date(TODAY); d5.setDate(d5.getDate() + 5);
+  const d3 = new Date(TODAY); d3.setDate(d3.getDate() + 3);
+  const d10 = new Date(TODAY); d10.setDate(d10.getDate() + 10);
+  STORE.set('bills', [
+    { id: uid(), name: '房租', type: '房租', amount: 2800, nextDate: fmtDate(d10) },
+    { id: uid(), name: '电费', type: '水电燃气', amount: 120, nextDate: fmtDate(d5) },
+    { id: uid(), name: '宽带续费', type: '宽带', amount: 99, nextDate: fmtDate(d7) },
+    { id: uid(), name: '视频会员', type: '会员续费', amount: 25, nextDate: fmtDate(d3) }
+  ]);
+  const e2 = new Date(TODAY); e2.setDate(e2.getDate() + 2);
+  const e5 = new Date(TODAY); e5.setDate(e5.getDate() + 5);
+  const e7 = new Date(TODAY); e7.setDate(e7.getDate() + 7);
+  const ePast = new Date(TODAY); ePast.setDate(ePast.getDate() - 1);
+  STORE.set('fridge', [
+    { id: uid(), name: '牛奶', qty: 2, unit: '盒', expire: fmtDate(e2) },
+    { id: uid(), name: '鸡蛋', qty: 6, unit: '个', expire: fmtDate(e7) },
+    { id: uid(), name: '西兰花', qty: 1, unit: '颗', expire: fmtDate(e5) },
+    { id: uid(), name: '鸡胸肉', qty: 2, unit: '块', expire: fmtDate(ePast) }
+  ]);
+  STORE.set('water', 3);
+  STORE.set('sleep', [{ id: uid(), hours: 7.5, date: TODAY_STR }]);
+  STORE.set('exercise', [{ id: uid(), name: '跑步', duration: 30, date: TODAY_STR }]);
+  STORE.set('habits', [
+    { id: uid(), name: '早起', done: false },
+    { id: uid(), name: '阅读30分钟', done: true },
+    { id: uid(), name: '拉伸', done: false }
+  ]);
+  STORE.set('items', [
+    { id: uid(), name: '纸巾', category: '日用', qty: 2, threshold: 3 },
+    { id: uid(), name: '洗发水', category: '洗护', qty: 1, threshold: 1 },
+    { id: uid(), name: '垃圾袋', category: '日用', qty: 5, threshold: 2 }
+  ]);
+  STORE.set('restock', [
+    { id: uid(), name: '纸巾', done: false },
+    { id: uid(), name: '洗衣液', done: true }
+  ]);
+  STORE.set('locations', [
+    { id: uid(), name: '备用纸巾', location: '阳台储物柜第二层' },
+    { id: uid(), name: '工具箱', location: '玄关鞋柜最下层' }
+  ]);
+  STORE.set('diary', [
+    { id: uid(), date: TODAY_STR, title: '冬至的饺子', mood: '温暖', summary: '今天包了饺子，虽然形状不太好看，但味道很好。', content: '今天包了饺子，虽然形状不太好看，但味道很好。和室友一起边包边聊天，感觉冬天也没那么冷了。', emoji: '🥟', gradient: 'from-[#E8DCC8] to-[#D9C7A8]' },
+    { id: uid(), date: TODAY_STR, title: '周末散步', mood: '平静', summary: '沿着河边走了很久，看到很多遛狗的人。', content: '沿着河边走了很久，看到很多遛狗的人。风有点凉，但阳光很好。买了杯热可可，坐在长椅上发了会儿呆。', emoji: '🌿', gradient: 'from-[#8FA888]/40 to-[#6E8B6B]/30' }
+  ]);
+  STORE.set('todos', [
+    { id: uid(), text: '给绿植浇水', done: false },
+    { id: uid(), text: '整理书桌', done: true },
+    { id: uid(), text: '预约体检', done: false }
+  ]);
+  STORE.set('inited', true);
+}
+
+/* ---------- 问候语 ---------- */
+function renderGreeting() {
+  const h = new Date().getHours();
+  let g = '早上好';
+  if (h >= 12 && h < 18) g = '下午好';
+  else if (h >= 18) g = '晚上好';
+  const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  const wd = weekdays[TODAY.getDay()];
+  document.getElementById('greeting').textContent = `${g}，今天是 ${TODAY.getMonth() + 1}月${TODAY.getDate()}日 ${wd}，好好过日子。`;
+  document.getElementById('today-date-label').textContent = `${TODAY.getMonth() + 1}月${TODAY.getDate()}日`;
+}
+
+/* ---------- 视图切换 ---------- */
+function switchView(view) {
+  document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+  const target = document.getElementById('view-' + view);
+  if (target) target.classList.remove('hidden');
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.classList.remove('tab-active');
+    btn.classList.add('text-[#B8A88A]');
+    if (btn.dataset.view === view) {
+      btn.classList.add('tab-active');
+      btn.classList.remove('text-[#B8A88A]');
+    }
+  });
+  if (view === 'home') renderHome();
+  if (view === 'meals') renderMeals();
+  if (view === 'ledger') renderLedger();
+  if (view === 'chores') renderChores();
+  if (view === 'bills') renderBills();
+  if (view === 'fridge') renderFridge();
+  if (view === 'health') renderHealth();
+  if (view === 'items') renderItems();
+  if (view === 'diary') renderDiary();
+}
+
+function toggleMoreMenu() {
+  document.getElementById('more-menu').classList.toggle('hidden');
+}
+
+/* ---------- 弹窗 ---------- */
+function openModal(html) {
+  const container = document.getElementById('modal-container');
+  const content = document.getElementById('modal-content');
+  content.innerHTML = html;
+  container.classList.remove('hidden');
+  container.classList.add('flex');
+}
+function closeModal() {
+  const container = document.getElementById('modal-container');
+  container.classList.add('hidden');
+  container.classList.remove('flex');
+}
+document.getElementById('modal-container').addEventListener('click', function (e) {
+  if (e.target === this) closeModal();
+});
+
+/* ============================================================
+ * 三件生活小事（可编辑）
+ * ============================================================ */
+const MAX_TODOS = 5;
+let editingTodoId = null;
+let addingTodo = false;
+
+function renderTodos() {
+  const todos = STORE.get('todos', []);
+  const listEl = document.getElementById('home-todos');
+  const countEl = document.getElementById('todo-count');
+  const addBtn = document.getElementById('add-todo-btn');
+
+  const doneCount = todos.filter(t => t.done).length;
+  countEl.textContent = `${doneCount}/${todos.length}`;
+
+  listEl.innerHTML = todos.map(t => {
+    if (editingTodoId === t.id) {
+      return `
+      <li class="todo-row editing flex items-center gap-2.5 px-2 py-2.5" data-id="${t.id}">
+        <span class="w-5 h-5 rounded-full border-2 border-[#D9C7A8] shrink-0"></span>
+        <input class="todo-input flex-1" data-id="${t.id}" value="${escapeAttr(t.text)}" maxlength="40">
+        <button onclick="deleteTodo('${t.id}')" class="w-7 h-7 flex items-center justify-center rounded-full text-[#D9C7A8] hover:text-[#D9A05B] transition-soft shrink-0" aria-label="删除">
+          <i class="fas fa-trash text-[12px]"></i>
+        </button>
+      </li>`;
+    }
+    return `
+    <li class="todo-row flex items-center gap-2.5 px-2 py-2.5" data-id="${t.id}">
+      <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center cursor-pointer transition-soft shrink-0 ${t.done ? 'bg-[#8FA888] border-[#8FA888]' : 'border-[#D9C7A8]'}" onclick="toggleTodo('${t.id}')">
+        ${t.done ? '<i class="fas fa-check text-white text-[10px]"></i>' : ''}
+      </span>
+      <span class="flex-1 text-[14px] text-[#4A4238] cursor-text transition-soft ${t.done ? 'line-through-custom' : ''}" onclick="startEditTodo('${t.id}')">${escapeHtml(t.text)}</span>
+      <button onclick="deleteTodo('${t.id}')" class="w-7 h-7 flex items-center justify-center rounded-full text-[#D9C7A8] hover:text-[#D9A05B] transition-soft shrink-0" aria-label="删除">
+        <i class="fas fa-trash text-[12px]"></i>
+      </button>
+    </li>`;
+  }).join('');
+
+  if (addingTodo) {
+    listEl.insertAdjacentHTML('beforeend', `
+    <li class="todo-row editing flex items-center gap-2.5 px-2 py-2.5" id="todo-add-row">
+      <span class="w-5 h-5 rounded-full border-2 border-[#D9C7A8] shrink-0"></span>
+      <input id="todo-add-input" class="todo-input flex-1" placeholder="输入一件小事..." maxlength="40">
+      <button onclick="cancelAddTodo()" class="w-7 h-7 flex items-center justify-center rounded-full text-[#D9C7A8] hover:text-[#D9A05B] transition-soft shrink-0" aria-label="取消">
+        <i class="fas fa-times text-[12px]"></i>
+      </button>
+    </li>`);
+  }
+
+  if (todos.length >= MAX_TODOS) {
+    addBtn.classList.add('opacity-40', 'cursor-not-allowed');
+    addBtn.setAttribute('disabled', 'disabled');
+    addBtn.innerHTML = '<i class="fas fa-info-circle text-[11px]"></i>最多 5 件小事';
+  } else {
+    addBtn.classList.remove('opacity-40', 'cursor-not-allowed');
+    addBtn.removeAttribute('disabled');
+    addBtn.innerHTML = '<i class="fas fa-plus text-[11px]"></i>添加一件小事';
+  }
+
+  if (editingTodoId) {
+    const input = listEl.querySelector(`input[data-id="${editingTodoId}"]`);
+    if (input) bindEditInput(input, editingTodoId);
+  }
+  if (addingTodo) {
+    const addInput = document.getElementById('todo-add-input');
+    if (addInput) bindAddInput(addInput);
+  }
+}
+
+function startEditTodo(id) {
+  if (editingTodoId === id) return;
+  editingTodoId = id;
+  addingTodo = false;
+  renderTodos();
+  const input = document.querySelector(`#home-todos input[data-id="${id}"]`);
+  if (input) {
+    input.focus();
+    const len = input.value.length;
+    input.setSelectionRange(len, len);
+  }
+}
+
+function bindEditInput(input, id) {
+  let cancelled = false;
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      commitEditTodo(id, input.value);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      cancelled = true;
+      editingTodoId = null;
+      renderTodos();
+    }
+  });
+  input.addEventListener('blur', function () {
+    if (cancelled) return;
+    setTimeout(() => {
+      if (editingTodoId === id) commitEditTodo(id, input.value);
+    }, 0);
+  });
+}
+
+function commitEditTodo(id, rawVal) {
+  const val = String(rawVal || '').trim();
+  const todos = STORE.get('todos', []);
+  const t = todos.find(x => x.id === id);
+  if (!t) { editingTodoId = null; renderTodos(); return; }
+  if (!val) {
+    showToast('内容不能为空，已恢复原值');
+    editingTodoId = null;
+    renderTodos();
+    return;
+  }
+  if (val !== t.text) {
+    t.text = val;
+    STORE.set('todos', todos);
+  }
+  editingTodoId = null;
+  renderTodos();
+}
+
+function startAddTodo() {
+  const todos = STORE.get('todos', []);
+  if (todos.length >= MAX_TODOS) {
+    showToast('最多只能添加 5 件小事');
+    return;
+  }
+  editingTodoId = null;
+  addingTodo = true;
+  renderTodos();
+  const addInput = document.getElementById('todo-add-input');
+  if (addInput) addInput.focus();
+}
+
+function cancelAddTodo() {
+  addingTodo = false;
+  renderTodos();
+}
+
+function bindAddInput(input) {
+  let cancelled = false;
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      commitAddTodo(input.value);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      cancelled = true;
+      addingTodo = false;
+      renderTodos();
+    }
+  });
+  input.addEventListener('blur', function () {
+    if (cancelled) return;
+    setTimeout(() => {
+      if (addingTodo) commitAddTodo(input.value);
+    }, 0);
+  });
+}
+
+function commitAddTodo(rawVal) {
+  const val = String(rawVal || '').trim();
+  if (!val) { addingTodo = false; renderTodos(); return; }
+  const todos = STORE.get('todos', []);
+  if (todos.length >= MAX_TODOS) {
+    showToast('最多只能添加 5 件小事');
+    addingTodo = false;
+    renderTodos();
+    return;
+  }
+  todos.push({ id: uid(), text: val, done: false });
+  STORE.set('todos', todos);
+  addingTodo = false;
+  renderTodos();
+}
+
+function toggleTodo(id) {
+  const todos = STORE.get('todos', []);
+  const t = todos.find(x => x.id === id);
+  if (t) {
+    t.done = !t.done;
+    STORE.set('todos', todos);
+    renderTodos();
+  }
+}
+
+function deleteTodo(id) {
+  const todos = STORE.get('todos', []);
+  if (!todos.find(x => x.id === id)) return;
+  STORE.set('todos', todos.filter(x => x.id !== id));
+  if (editingTodoId === id) editingTodoId = null;
+  renderTodos();
+  showToast('已删除一件小事');
+}
+
+/* ============================================================
+ * 首页渲染
+ * ============================================================ */
+function renderHome() {
+  const meals = STORE.get('meals', {});
+  const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  const todayName = weekdays[TODAY.getDay()];
+  const todayMeals = meals[todayName] || { '早': '—', '午': '—', '晚': '—' };
+  const mealLabels = { '早': '早餐', '午': '午餐', '晚': '晚餐' };
+  const mealIcons = { '早': 'fa-sun', '午': 'fa-cloud-sun', '晚': 'fa-moon' };
+  const mealColors = { '早': 'bg-[#FBF0DC]', '午': 'bg-[#E8F0E4]', '晚': 'bg-[#E8E0F0]' };
+  document.getElementById('home-meals').innerHTML = ['早', '午', '晚'].map(k => `
+    <div class="rounded-[16px] ${mealColors[k]} p-3 cursor-pointer transition-soft hover:opacity-80" onclick="editHomeMeal('${k}')">
+      <div class="flex items-center gap-1.5 mb-1.5">
+        <i class="fas ${mealIcons[k]} text-[12px] text-[#8FA888]"></i>
+        <span class="text-[12px] text-[#B8A88A]">${mealLabels[k]}</span>
+      </div>
+      <p class="text-[14px] font-medium text-[#4A4238] leading-snug">${escapeHtml(todayMeals[k] || '—')}</p>
+    </div>
+  `).join('');
+
+  const budget = STORE.get('budget', 5000);
+  const ledger = STORE.get('ledger', []);
+  const monthPrefix = TODAY_STR.slice(0, 7);
+  const monthExpense = ledger
+    .filter(l => l.type === 'expense' && l.date.startsWith(monthPrefix))
+    .reduce((s, l) => s + l.amount, 0);
+  const remain = Math.max(0, budget - monthExpense);
+  document.getElementById('budget-remain').textContent = remain;
+  document.getElementById('budget-total').textContent = budget;
+  const ratio = budget > 0 ? Math.min(1, monthExpense / budget) : 0;
+  const circumference = 2 * Math.PI * 52;
+  document.getElementById('budget-ring').style.strokeDashoffset = circumference * (1 - ratio);
+
+  renderTodos();
+
+  const bills = STORE.get('bills', []);
+  const sorted = bills
+    .map(b => ({ ...b, days: daysBetween(TODAY_STR, b.nextDate) }))
+    .sort((a, b) => a.days - b.days)
+    .slice(0, 4);
+  document.getElementById('home-reminders').innerHTML = sorted.length ? sorted.map(b => {
+    const urgent = b.days <= 7;
+    return `
+    <div class="flex items-center gap-2 px-3 py-2 rounded-xl ${urgent ? 'bg-[#FDF0E8]' : 'bg-[#FBF7F0]'}">
+      <span class="text-[13px] text-[#4A4238]">${escapeHtml(b.name)}</span>
+      <span class="text-[12px] text-[#B8A88A]">${b.nextDate}</span>
+      <span class="text-[11px] px-2 py-0.5 rounded-full ${urgent ? 'bg-[#D9A05B] text-white' : 'bg-[#E8DCC8] text-[#6E8B6B]'}">${b.days >= 0 ? b.days + '天' : '已逾期'}</span>
+    </div>`;
+  }).join('') : '<p class="text-[13px] text-[#B8A88A]">暂无提醒</p>';
+}
+
+function editHomeMeal(mealKey) {
+  const meals = STORE.get('meals', {});
+  const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  const todayName = weekdays[TODAY.getDay()];
+  const current = (meals[todayName] && meals[todayName][mealKey]) || '';
+  openModal(`
+    <h3 class="font-heading text-[17px] font-semibold text-[#4A4238] mb-4">更换${mealKey === '早' ? '早餐' : mealKey === '午' ? '午餐' : '晚餐'}</h3>
+    <input id="meal-edit-input" type="text" value="${escapeAttr(current)}" class="w-full bg-[#FBF7F0] rounded-xl px-4 py-3 text-[15px] text-[#4A4238] border border-[#E8DCC8] mb-4" placeholder="输入菜名">
+    <div class="flex gap-2">
+      <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl text-[14px] text-[#8FA888] bg-[#FBF7F0] transition-soft hover:bg-[#E8DCC8]/50">取消</button>
+      <button onclick="saveHomeMeal('${mealKey}')" class="flex-1 py-2.5 rounded-xl text-[14px] text-white bg-[#8FA888] transition-soft hover:bg-[#6E8B6B]">保存</button>
+    </div>
+  `);
+}
+function saveHomeMeal(mealKey) {
+  const val = document.getElementById('meal-edit-input').value.trim();
+  const meals = STORE.get('meals', {});
+  const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  const todayName = weekdays[TODAY.getDay()];
+  if (!meals[todayName]) meals[todayName] = {};
+  meals[todayName][mealKey] = val || '—';
+  STORE.set('meals', meals);
+  closeModal();
+  renderHome();
+}
+
+/* ============================================================
+ * 模块1 今天吃什么
+ * ============================================================ */
+function renderMeals() {
+  const meals = STORE.get('meals', {});
+  const days = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+  document.getElementById('week-menu').innerHTML = days.map(day => {
+    const m = meals[day] || {};
+    return `
+    <div class="flex items-center gap-2 md:gap-3">
+      <span class="w-12 text-[13px] font-medium text-[#6E8B6B] shrink-0">${day}</span>
+      <div class="flex-1 grid grid-cols-3 gap-1.5">
+        ${['早', '午', '晚'].map(k => `
+          <div class="bg-[#FBF7F0] rounded-xl px-2 py-1.5 cursor-pointer transition-soft hover:bg-[#E8DCC8]/40" onclick="editWeekMeal('${day}','${k}')">
+            <span class="text-[10px] text-[#B8A88A]">${k}</span>
+            <p class="text-[12px] text-[#4A4238] truncate">${escapeHtml(m[k] || '—')}</p>
+          </div>
+        `).join('')}
+      </div>
+    </div>`;
+  }).join('');
+
+  const shopping = STORE.get('shopping', []);
+  document.getElementById('shopping-list').innerHTML = shopping.length ? shopping.map(s => `
+    <li class="flex items-center gap-2.5 group">
+      <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center cursor-pointer transition-soft ${s.done ? 'bg-[#8FA888] border-[#8FA888]' : 'border-[#D9C7A8]'}" onclick="toggleShopping('${s.id}')">
+        ${s.done ? '<i class="fas fa-check text-white text-[10px]"></i>' : ''}
+      </span>
+      <span class="flex-1 text-[14px] text-[#4A4238] ${s.done ? 'line-through-custom' : ''}">${escapeHtml(s.name)}</span>
+      <button onclick="deleteShopping('${s.id}')" class="text-[#D9C7A8] hover:text-[#D9A05B] transition-soft opacity-0 group-hover:opacity-100"><i class="fas fa-trash text-[12px]"></i></button>
+    </li>
+  `).join('') : '<li class="text-[13px] text-[#B8A88A] py-2">购物清单是空的，添加一些食材吧</li>';
+}
+
+function editWeekMeal(day, mealKey) {
+  const meals = STORE.get('meals', {});
+  const current = (meals[day] && meals[day][mealKey]) || '';
+  openModal(`
+    <h3 class="font-heading text-[17px] font-semibold text-[#4A4238] mb-4">${day} · ${mealKey}餐</h3>
+    <input id="week-meal-input" type="text" value="${escapeAttr(current)}" class="w-full bg-[#FBF7F0] rounded-xl px-4 py-3 text-[15px] text-[#4A4238] border border-[#E8DCC8] mb-4" placeholder="输入菜名">
+    <div class="flex gap-2">
+      <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl text-[14px] text-[#8FA888] bg-[#FBF7F0] transition-soft hover:bg-[#E8DCC8]/50">取消</button>
+      <button onclick="saveWeekMeal('${day}','${mealKey}')" class="flex-1 py-2.5 rounded-xl text-[14px] text-white bg-[#8FA888] transition-soft hover:bg-[#6E8B6B]">保存</button>
+    </div>
+  `);
+}
+function saveWeekMeal(day, mealKey) {
+  const val = document.getElementById('week-meal-input').value.trim();
+  const meals = STORE.get('meals', {});
+  if (!meals[day]) meals[day] = {};
+  meals[day][mealKey] = val || '—';
+  STORE.set('meals', meals);
+  closeModal();
+  renderMeals();
+}
+
+function openShoppingModal() {
+  openModal(`
+    <h3 class="font-heading text-[17px] font-semibold text-[#4A4238] mb-4">新增购物条目</h3>
+    <input id="shopping-input" type="text" class="w-full bg-[#FBF7F0] rounded-xl px-4 py-3 text-[15px] text-[#4A4238] border border-[#E8DCC8] mb-4" placeholder="食材名称">
+    <div class="flex gap-2">
+      <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl text-[14px] text-[#8FA888] bg-[#FBF7F0] transition-soft hover:bg-[#E8DCC8]/50">取消</button>
+      <button onclick="addShopping()" class="flex-1 py-2.5 rounded-xl text-[14px] text-white bg-[#8FA888] transition-soft hover:bg-[#6E8B6B]">添加</button>
+    </div>
+  `);
+}
+function addShopping() {
+  const val = document.getElementById('shopping-input').value.trim();
+  if (!val) return;
+  const list = STORE.get('shopping', []);
+  list.push({ id: uid(), name: val, done: false });
+  STORE.set('shopping', list);
+  closeModal();
+  renderMeals();
+}
+function toggleShopping(id) {
+  const list = STORE.get('shopping', []);
+  const item = list.find(x => x.id === id);
+  if (item) { item.done = !item.done; STORE.set('shopping', list); renderMeals(); }
+}
+function deleteShopping(id) {
+  STORE.set('shopping', STORE.get('shopping', []).filter(x => x.id !== id));
+  renderMeals();
+}
+
+/* ============================================================
+ * 模块2 小日子账本
+ * ============================================================ */
+function renderLedger() {
+  const ledger = STORE.get('ledger', []).slice().sort((a, b) => b.date.localeCompare(a.date));
+  document.getElementById('ledger-list').innerHTML = ledger.length ? ledger.map(l => `
+    <li class="flex items-center gap-3 py-2.5 border-b border-[#F0EAE0] last:border-0 group">
+      <div class="w-9 h-9 rounded-full flex items-center justify-center ${l.type === 'income' ? 'bg-[#E8F0E4]' : 'bg-[#FDF0E8]'}">
+        <i class="fas ${l.type === 'income' ? 'fa-arrow-down text-[#6E8B6B]' : 'fa-arrow-up text-[#D9A05B]'} text-[12px]"></i>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="text-[14px] text-[#4A4238] truncate">${escapeHtml(l.note || l.category)}</p>
+        <p class="text-[11px] text-[#B8A88A]">${l.date} · ${escapeHtml(l.category)}</p>
+      </div>
+      <span class="text-[14px] font-semibold ${l.type === 'income' ? 'text-[#6E8B6B]' : 'text-[#D9A05B]'}">${l.type === 'income' ? '+' : '-'}${l.amount}</span>
+      <button onclick="deleteLedger('${l.id}')" class="text-[#D9C7A8] hover:text-[#D9A05B] transition-soft opacity-0 group-hover:opacity-100"><i class="fas fa-trash text-[12px]"></i></button>
+    </li>
+  `).join('') : '<li class="text-[13px] text-[#B8A88A] py-4 text-center">还没有记录，点击右上角记一笔</li>';
+
+  const expenses = STORE.get('ledger', []).filter(l => l.type === 'expense');
+  const catMap = {};
+  expenses.forEach(l => { catMap[l.category] = (catMap[l.category] || 0) + l.amount; });
+  const total = Object.values(catMap).reduce((s, v) => s + v, 0);
+  const colors = ['#8FA888', '#D9C7A8', '#D9A05B', '#A8B8A0', '#C4B8A8'];
+  document.getElementById('category-stats').innerHTML = Object.keys(catMap).length
+    ? Object.entries(catMap).sort((a, b) => b[1] - a[1]).map(([cat, amt], i) => {
+        const pct = total > 0 ? Math.round(amt / total * 100) : 0;
+        return `
+        <div>
+          <div class="flex justify-between text-[12px] mb-1">
+            <span class="text-[#4A4238]">${escapeHtml(cat)}</span>
+            <span class="text-[#B8A88A]">${amt}元 · ${pct}%</span>
+          </div>
+          <div class="w-full h-2 bg-[#F0EAE0] rounded-full overflow-hidden">
+            <div class="h-full rounded-full transition-soft" style="width:${pct}%; background:${colors[i % colors.length]}"></div>
+          </div>
+        </div>`;
+      }).join('')
+    : '<p class="text-[13px] text-[#B8A88A]">暂无支出记录</p>';
+
+  const budget = STORE.get('budget', 5000);
+  const monthPrefix = TODAY_STR.slice(0, 7);
+  const monthExpense = expenses.filter(l => l.date.startsWith(monthPrefix)).reduce((s, l) => s + l.amount, 0);
+  document.getElementById('budget-input').value = budget;
+  document.getElementById('budget-total-2').textContent = budget;
+  document.getElementById('budget-used').textContent = monthExpense;
+  const pct = budget > 0 ? Math.min(100, Math.round(monthExpense / budget * 100)) : 0;
+  document.getElementById('budget-bar').style.width = pct + '%';
+}
+
+function openLedgerModal() {
+  openModal(`
+    <h3 class="font-heading text-[17px] font-semibold text-[#4A4238] mb-4">记一笔</h3>
+    <div class="space-y-3 mb-4">
+      <div class="flex gap-2">
+        <button id="ledger-type-expense" onclick="setLedgerType('expense')" class="flex-1 py-2 rounded-xl text-[13px] bg-[#FDF0E8] text-[#D9A05B] transition-soft">支出</button>
+        <button id="ledger-type-income" onclick="setLedgerType('income')" class="flex-1 py-2 rounded-xl text-[13px] bg-[#FBF7F0] text-[#B8A88A] transition-soft">收入</button>
+      </div>
+      <input id="ledger-amount" type="number" class="w-full bg-[#FBF7F0] rounded-xl px-4 py-3 text-[15px] text-[#4A4238] border border-[#E8DCC8]" placeholder="金额">
+      <input id="ledger-category" type="text" class="w-full bg-[#FBF7F0] rounded-xl px-4 py-3 text-[15px] text-[#4A4238] border border-[#E8DCC8]" placeholder="分类（如餐饮、交通）">
+      <input id="ledger-date" type="date" value="${TODAY_STR}" class="w-full bg-[#FBF7F0] rounded-xl px-4 py-3 text-[15px] text-[#4A4238] border border-[#E8DCC8]">
+      <input id="ledger-note" type="text" class="w-full bg-[#FBF7F0] rounded-xl px-4 py-3 text-[15px] text-[#4A4238] border border-[#E8DCC8]" placeholder="备注（可选）">
+    </div>
+    <div class="flex gap-2">
+      <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl text-[14px] text-[#8FA888] bg-[#FBF7F0] transition-soft hover:bg-[#E8DCC8]/50">取消</button>
+      <button onclick="addLedger()" class="flex-1 py-2.5 rounded-xl text-[14px] text-white bg-[#8FA888] transition-soft hover:bg-[#6E8B6B]">保存</button>
+    </div>
+  `);
+  window._ledgerType = 'expense';
+}
+function setLedgerType(type) {
+  window._ledgerType = type;
+  const exp = document.getElementById('ledger-type-expense');
+  const inc = document.getElementById('ledger-type-income');
+  if (type === 'expense') {
+    exp.className = 'flex-1 py-2 rounded-xl text-[13px] bg-[#FDF0E8] text-[#D9A05B] transition-soft';
+    inc.className = 'flex-1 py-2 rounded-xl text-[13px] bg-[#FBF7F0] text-[#B8A88A] transition-soft';
+  } else {
+    exp.className = 'flex-1 py-2 rounded-xl text-[13px] bg-[#FBF7F0] text-[#B8A88A] transition-soft';
+    inc.className = 'flex-1 py-2 rounded-xl text-[13px] bg-[#E8F0E4] text-[#6E8B6B] transition-soft';
+  }
+}
+function addLedger() {
+  const amount = parseFloat(document.getElementById('ledger-amount').value);
+  const category = document.getElementById('ledger-category').value.trim();
+  const date = document.getElementById('ledger-date').value;
+  const note = document.getElementById('ledger-note').value.trim();
+  if (!amount || !category || !date) return;
+  const list = STORE.get('ledger', []);
+  list.push({ id: uid(), amount, type: window._ledgerType || 'expense', category, date, note });
+  STORE.set('ledger', list);
+  closeModal();
+  renderLedger();
+}
+function deleteLedger(id) {
+  STORE.set('ledger', STORE.get('ledger', []).filter(x => x.id !== id));
+  renderLedger();
+}
+function saveBudget() {
+  const val = parseFloat(document.getElementById('budget-input').value);
+  if (val > 0) { STORE.set('budget', val); renderLedger(); }
+}
+
+/* ============================================================
+ * 模块3 家务轮值表
+ * ============================================================ */
+function renderChores() {
+  const filter = document.getElementById('chore-filter').value;
+  let chores = STORE.get('chores', []);
+  if (filter !== 'all') chores = chores.filter(c => c.cycle === filter);
+  document.getElementById('chore-list').innerHTML = chores.length ? chores.map(c => `
+    <li class="flex items-center gap-3 py-2.5 border-b border-[#F0EAE0] last:border-0 group">
+      <button onclick="completeChore('${c.id}')" class="w-8 h-8 rounded-full flex items-center justify-center bg-[#E8F0E4] text-[#6E8B6B] transition-soft hover:bg-[#8FA888] hover:text-white shrink-0">
+        <i class="fas fa-check text-[12px]"></i>
+      </button>
+      <div class="flex-1 min-w-0">
+        <p class="text-[14px] text-[#4A4238]">${escapeHtml(c.name)}</p>
+        <p class="text-[11px] text-[#B8A88A]">${escapeHtml(c.person)} · ${c.cycle} · 上次 ${c.lastDone}</p>
+      </div>
+      <button onclick="deleteChore('${c.id}')" class="text-[#D9C7A8] hover:text-[#D9A05B] transition-soft opacity-0 group-hover:opacity-100"><i class="fas fa-trash text-[12px]"></i></button>
+    </li>
+  `).join('') : '<li class="text-[13px] text-[#B8A88A] py-4 text-center">暂无家务任务</li>';
+}
+function openChoreModal() {
+  openModal(`
+    <h3 class="font-heading text-[17px] font-semibold text-[#4A4238] mb-4">新增家务</h3>
+    <div class="space-y-3 mb-4">
+      <input id="chore-name" type="text" class="w-full bg-[#FBF7F0] rounded-xl px-4 py-3 text-[15px] text-[#4A4238] border border-[#E8DCC8]" placeholder="任务名称">
+      <input id="chore-person" type="text" class="w-full bg-[#FBF7F0] rounded-xl px-4 py-3 text-[15px] text-[#4A4238] border border-[#E8DCC8]" placeholder="负责人">
+      <select id="chore-cycle" class="w-full bg-[#FBF7F0] rounded-xl px-4 py-3 text-[15px] text-[#4A4238] border border-[#E8DCC8]">
+        <option value="每周">每周</option>
+        <option value="双周">双周</option>
+        <option value="一次性">一次性</option>
+      </select>
+    </div>
+    <div class="flex gap-2">
+      <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl text-[14px] text-[#8FA888] bg-[#FBF7F0] transition-soft hover:bg-[#E8DCC8]/50">取消</button>
+      <button onclick="addChore()" class="flex-1 py-2.5 rounded-xl text-[14px] text-white bg-[#8FA888] transition-soft hover:bg-[#6E8B6B]">保存</button>
+    </div>
+  `);
+}
+function addChore() {
+  const name = document.getElementById('chore-name').value.trim();
+  const person = document.getElementById('chore-person').value.trim();
+  const cycle = document.getElementById('chore-cycle').value;
+  if (!name) return;
+  const list = STORE.get('chores', []);
+  list.push({ id: uid(), name, person: person || '我', cycle, lastDone: TODAY_STR });
+  STORE.set('chores', list);
+  closeModal();
+  renderChores();
+}
+function completeChore(id) {
+  const list = STORE.get('chores', []);
+  const c = list.find(x => x.id === id);
+  if (c) { c.lastDone = TODAY_STR; STORE.set('chores', list); renderChores(); }
+}
+function deleteChore(id) {
+  STORE.set('chores', STORE.get('chores', []).filter(x => x.id !== id));
+  renderChores();
+}
+
+/* ============================================================
+ * 模块4 生活缴费站
+ * ============================================================ */
+function renderBills() {
+  const filter = document.getElementById('bill-filter').value;
+  let bills = STORE.get('bills', []);
+  if (filter !== 'all') bills = bills.filter(b => b.type === filter);
+  bills = bills.map(b => ({ ...b, days: daysBetween(TODAY_STR, b.nextDate) })).sort((a, b) => a.days - b.days);
+  document.getElementById('bill-list').innerHTML = bills.length ? bills.map(b => {
+    const urgent = b.days <= 7 && b.days >= 0;
+    const overdue = b.days < 0;
+    return `
+    <li class="flex items-center gap-3 py-2.5 border-b border-[#F0EAE0] last:border-0 group">
+      <div class="w-9 h-9 rounded-full flex items-center justify-center ${urgent ? 'bg-[#FDF0E8]' : 'bg-[#FBF7F0]'}">
+        <i class="fas fa-file-invoice text-[12px] ${urgent ? 'text-[#D9A05B]' : 'text-[#8FA888]'}"></i>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="text-[14px] text-[#4A4238]">${escapeHtml(b.name)}</p>
+        <p class="text-[11px] text-[#B8A88A]">${escapeHtml(b.type)} · ${b.nextDate}</p>
+      </div>
+      <span class="text-[14px] font-semibold text-[#4A4238]">${b.amount}元</span>
+      <span class="text-[11px] px-2 py-0.5 rounded-full ${overdue ? 'bg-[#D9A05B] text-white' : urgent ? 'bg-[#FDF0E8] text-[#D9A05B]' : 'bg-[#E8DCC8]/60 text-[#6E8B6B]'}">${overdue ? '已逾期' : b.days + '天'}</span>
+      <button onclick="deleteBill('${b.id}')" class="text-[#D9C7A8] hover:text-[#D9A05B] transition-soft opacity-0 group-hover:opacity-100"><i class="fas fa-trash text-[12px]"></i></button>
+    </li>`;
+  }).join('') : '<li class="text-[13px] text-[#B8A88A] py-4 text-center">暂无缴费项目</li>';
+}
+function openBillModal() {
+  openModal(`
+    <h3 class="font-heading text-[17px] font-semibold text-[#4A4238] mb-4">新增缴费</h3>
+    <div class="space-y-3 mb-4">
+      <input id="bill-name" type="text" class="w-full bg-[#FBF7F0] rounded-xl px-4 py-3 text-[15px] text-[#4A4238] border border-[#E8DCC8]" placeholder="名称">
+      <select id="bill-type" class="w-full bg-[#FBF7F0] rounded-xl px-4 py-3 text-[15px] text-[#4A4238] border border-[#E8DCC8]">
+        <option value="房租">房租</option>
+        <option value="水电燃气">水电燃气</option>
+        <option value="宽带">宽带</option>
+        <option value="会员续费">会员续费</option>
+      </select>
+      <input id="bill-amount" type="number" class="w-full bg-[#FBF7F0] rounded-xl px-4 py-3 text-[15px] text-[#4A4238] border border-[#E8DCC8]" placeholder="金额">
+      <input id="bill-date" type="date" class="w-full bg-[#FBF7F0] rounded-xl px-4 py-3 text-[15px] text-[#4A4238] border border-[#E8DCC8]">
+    </div>
+    <div class="flex gap-2">
+      <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl text-[14px] text-[#8FA888] bg-[#FBF7F0] transition-soft hover:bg-[#E8DCC8]/50">取消</button>
+      <button onclick="addBill()" class="flex-1 py-2.5 rounded-xl text-[14px] text-white bg-[#8FA888] transition-soft hover:bg-[#6E8B6B]">保存</button>
+    </div>
+  `);
+}
+function addBill() {
+  const name = document.getElementById('bill-name').value.trim();
+  const type = document.getElementById('bill-type').value;
+  const amount = parseFloat(document.getElementById('bill-amount').value);
+  const nextDate = document.getElementById('bill-date').value;
+  if (!name || !amount || !nextDate) return;
+  const list = STORE.get('bills', []);
+  list.push({ id: uid(), name, type, amount, nextDate });
+  STORE.set('bills', list);
+  closeModal();
+  renderBills();
+}
+function deleteBill(id) {
+  STORE.set('bills', STORE.get('bills', []).filter(x => x.id !== id));
+  renderBills();
+}
+
+/* ============================================================
+ * 模块5 冰箱库存簿
+ * ============================================================ */
+function renderFridge() {
+  const filter = document.getElementById('fridge-filter').value;
+  let items = STORE.get('fridge', []);
+  items = items.map(i => ({ ...i, days: daysBetween(TODAY_STR, i.expire) }));
+  if (filter === 'expiring') items = items.filter(i => i.days >= 0 && i.days <= 3);
+  if (filter === 'expired') items = items.filter(i => i.days < 0);
+  document.getElementById('fridge-grid').innerHTML = items.length ? items.map(i => {
+    const expired = i.days < 0;
+    const expiring = i.days >= 0 && i.days <= 3;
+    return `
+    <div class="bg-[#FBF7F0] rounded-[16px] p-4 transition-soft hover:bg-[#F5EFE4] group">
+      <div class="flex items-start justify-between mb-2">
+        <div>
+          <p class="text-[15px] font-medium text-[#4A4238]">${escapeHtml(i.name)}</p>
+          <p class="text-[12px] text-[#B8A88A]">${i.expire}</p>
+        </div>
+        ${expired ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-[#D9A05B] text-white">已过期</span>' : expiring ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-[#FDF0E8] text-[#D9A05B]">临期</span>' : ''}
+      </div>
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <button onclick="changeFridgeQty('${i.id}',-1)" class="w-6 h-6 rounded-full bg-white text-[#8FA888] flex items-center justify-center transition-soft hover:bg-[#E8DCC8]"><i class="fas fa-minus text-[10px]"></i></button>
+          <span class="text-[14px] text-[#4A4238] font-medium">${i.qty} ${escapeHtml(i.unit)}</span>
+          <button onclick="changeFridgeQty('${i.id}',1)" class="w-6 h-6 rounded-full bg-white text-[#8FA888] flex items-center justify-center transition-soft hover:bg-[#E8DCC8]"><i class="fas fa-plus text-[10px]"></i></button>
+        </div>
+        <button onclick="deleteFridge('${i.id}')" class="text-[#D9C7A8] hover:text-[#D9A05B] transition-soft opacity-0 group-hover:opacity-100"><i class="fas fa-trash text-[12px]"></i></button>
+      </div>
+    </div>`;
+  }).join('') : '<p class="text-[13px] text-[#B8A88A] col-span-full py-4 text-center">冰箱是空的，添加一些食材吧</p>';
+}
+function openFridgeModal() {
+  openModal(`
+    <h3 class="font-heading text-[17px] font-semibold text-[#4A4238] mb-4">新增食材</h3>
+    <div class="space-y-3 mb-4">
+      <input id="fridge-name" type="text" class="w-full bg-[#FBF7F0] rounded-xl px-4 py-3 text-[15px] text-[#4A4238] border border-[#E8DCC8]" placeholder="食材名称">
+      <div class="flex gap-2">
+        <input id="fridge-qty" type="number" class="flex-1 bg-[#FBF7F0] rounded-xl px-4 py-3 text-[15px] text-[#4A4238] border border-[#E8DCC8]" placeholder="数量">
+        <input id="fridge-unit" type="text" class="w-24 bg-[#FBF7F0] rounded-xl px-4 py-3 text-[15px] text-[#4A4238] border border-[#E8DCC8]" placeholder="单位">
+      </div>
+      <input id="fridge-expire" type="date" class="w-full bg-[#FBF7F0] rounded-xl px-4 py-3 text-[15px] text-[#4A4238] border border-[#E8DCC8]">
+    </div>
+    <div class="flex gap-2">
+      <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl text-[14px] text-[#8FA888] bg-[#FBF7F0] transition-soft hover:bg-[#E8DCC8]/50">取消</button>
+      <button onclick="addFridge()" class="flex-1 py-2.5 rounded-xl text-[14px] text-white bg-[#8FA888] transition-soft hover:bg-[#6E8B6B]">保存</button>
+    </div>
+  `);
+}
+function addFridge() {
+  const name = document.getElementById('fridge-name').value.trim();
+  const qty = parseFloat(document.getElementById('fridge-qty').value) || 1;
+  const unit = document.getElementById('fridge-unit').value.trim() || '个';
+  const expire = document.getElementById('fridge-expire').value;
+  if (!name || !expire) return;
+  const list = STORE.get('fridge', []);
+  list.push({ id: uid(), name, qty, unit, expire });
+  STORE.set('fridge', list);
+  closeModal();
+  renderFridge();
+}
+function changeFridgeQty(id, delta) {
+  const list = STORE.get('fridge', []);
+  const item = list.find(x => x.id === id);
+  if (item) { item.qty = Math.max(0, item.qty + delta); STORE.set('fridge', list); renderFridge(); }
+}
+function deleteFridge(id) {
+  STORE.set('fridge', STORE.get('fridge', []).filter(x => x.id !== id));
+  renderFridge();
+}
+
+/* ============================================================
+ * 模块6 身体照顾计划
+ * ============================================================ */
+function renderHealth() {
+  const water = STORE.get('water', 0);
+  document.getElementById('water-count').textContent = water + ' / 8';
+  document.getElementById('water-bar').style.width = Math.min(100, water / 8 * 100) + '%';
+  let cupsHtml = '';
+  for (let i = 0; i < 8; i++) {
+    cupsHtml += `<button onclick="addWater(${i})" class="w-7 h-7 rounded-full flex items-center justify-center transition-soft ${i < water ? 'bg-[#8FA888] text-white' : 'bg-[#F0EAE0] text-[#D9C7A8]'} hover:scale-110"><i class="fas fa-tint text-[11px]"></i></button>`;
+  }
+  document.getElementById('water-cups').innerHTML = cupsHtml;
+
+  const sleep = STORE.get('sleep', []);
+  document.getElementById('sleep-history').innerHTML = sleep.slice(-5).reverse().map(s => `
+    <div class="flex justify-between text-[12px]">
+      <span class="text-[#B8A88A]">${s.date}</span>
+      <span class="text-[#4A4238]">${s.hours} 小时</span>
+    </div>
+  `).join('') || '<p class="text-[12px] text-[#B8A88A]">暂无记录</p>';
+
+  const exercise = STORE.get('exercise', []);
+  document.getElementById('exercise-history').innerHTML = exercise.slice(-5).reverse().map(e => `
+    <div class="flex justify-between text-[12px]">
+      <span class="text-[#4A4238]">${escapeHtml(e.name)}</span>
+      <span class="text-[#B8A88A]">${e.duration}分钟 · ${e.date}</span>
+    </div>
+  `).join('') || '<p class="text-[12px] text-[#B8A88A]">暂无记录</p>';
+
+  const habits = STORE.get('habits', []);
+  document.getElementById('habit-list').innerHTML = habits.map(h => `
+    <li class="flex items-center gap-2.5 cursor-pointer" onclick="toggleHabit('${h.id}')">
+      <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center transition-soft ${h.done ? 'bg-[#8FA888] border-[#8FA888]' : 'border-[#D9C7A8]'}">
+        ${h.done ? '<i class="fas fa-check text-white text-[10px]"></i>' : ''}
+      </span>
+      <span class="text-[14px] text-[#4A4238] ${h.done ? 'line-through-custom' : ''}">${escapeHtml(h.name)}</span>
+    </li>
+  `).join('');
+}
+function addWater(index) {
+  STORE.set('water', index + 1);
+  renderHealth();
+}
+function saveSleep() {
+  const hours = parseFloat(document.getElementById('sleep-hours').value);
+  if (!hours || hours <= 0) return;
+  const list = STORE.get('sleep', []);
+  list.push({ id: uid(), hours, date: TODAY_STR });
+  STORE.set('sleep', list);
+  document.getElementById('sleep-hours').value = '';
+  renderHealth();
+}
+function saveExercise() {
+  const name = document.getElementById('exercise-name').value.trim();
+  const duration = parseFloat(document.getElementById('exercise-duration').value);
+  if (!name || !duration) return;
+  const list = STORE.get('exercise', []);
+  list.push({ id: uid(), name, duration, date: TODAY_STR });
+  STORE.set('exercise', list);
+  document.getElementById('exercise-name').value = '';
+  document.getElementById('exercise-duration').value = '';
+  renderHealth();
+}
+function toggleHabit(id) {
+  const list = STORE.get('habits', []);
+  const h = list.find(x => x.id === id);
+  if (h) { h.done = !h.done; STORE.set('habits', list); renderHealth(); }
+}
+
+/* ============================================================
+ * 模块7 家庭物品档案
+ * ============================================================ */
+function renderItems() {
+  const items = STORE.get('items', []);
+  document.getElementById('item-list').innerHTML = items.length ? items.map(i => {
+    const low = i.qty <= i.threshold;
+    return `
+    <li class="flex items-center gap-3 py-2 border-b border-[#F0EAE0] last:border-0 group">
+      <div class="flex-1 min-w-0">
+        <p class="text-[14px] text-[#4A4238]">${escapeHtml(i.name)}</p>
+        <p class="text-[11px] text-[#B8A88A]">${escapeHtml(i.category)} · 阈值 ${i.threshold}</p>
+      </div>
+      <span class="text-[13px] ${low ? 'text-[#D9A05B] font-semibold' : 'text-[#4A4238]'}">${i.qty}</span>
+      ${low ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-[#FDF0E8] text-[#D9A05B]">补货</span>' : ''}
+      <button onclick="deleteItem('${i.id}')" class="text-[#D9C7A8] hover:text-[#D9A05B] transition-soft opacity-0 group-hover:opacity-100"><i class="fas fa-trash text-[12px]"></i></button>
+    </li>`;
+  }).join('') : '<li class="text-[13px] text-[#B8A88A] py-2">暂无物品</li>';
+
+  const restock = STORE.get('restock', []);
+  document.getElementById('restock-list').innerHTML = restock.length ? restock.map(r => `
+    <li class="flex items-center gap-2.5">
+      <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center cursor-pointer transition-soft ${r.done ? 'bg-[#8FA888] border-[#8FA888]' : 'border-[#D9C7A8]'}" onclick="toggleRestock('${r.id}')">
+        ${r.done ? '<i class="fas fa-check text-white text-[10px]"></i>' : ''}
+      </span>
+      <span class="text-[14px] text-[#4A4238] ${r.done ? 'line-through-custom' : ''}">${escapeHtml(r.name)}</span>
+    </li>
+  `).join('') : '<li class="text-[13px] text-[#B8A88A] py-2">暂无补货项</li>';
+
+  const locations = STORE.get('locations', []);
+  document.getElementById('location-list').innerHTML = locations.length ? locations.map(l => `
+    <li class="flex items-center justify-between py-1.5">
+      <span class="text-[13px] text-[#4A4238]">${escapeHtml(l.name)}</span>
+      <span class="text-[12px] text-[#B8A88A]">${escapeHtml(l.location)}</span>
+    </li>
+  `).join('') : '<li class="text-[13px] text-[#B8A88A] py-2">暂无位置记录</li>';
+}
+function openItemModal() {
+  openModal(`
+    <h3 class="font-heading text-[17px] font-semibold text-[#4A4238] mb-4">新增物品</h3>
+    <div class="space-y-3 mb-4">
+      <input id="item-name" type="text" class="w-full bg-[#FBF7F0] rounded-xl px-4 py-3 text-[15px] text-[#4A4238] border border-[#E8DCC8]" placeholder="物品名称">
+      <input id="item-category" type="text" class="w-full bg-[#FBF7F0] rounded-xl px-4 py-3 text-[15px] text-[#4A4238] border border-[#E8DCC8]" placeholder="分类">
+      <div class="flex gap-2">
+        <input id="item-qty" type="number" class="flex-1 bg-[#FBF7F0] rounded-xl px-4 py-3 text-[15px] text-[#4A4238] border border-[#E8DCC8]" placeholder="数量">
+        <input id="item-threshold" type="number" class="flex-1 bg-[#FBF7F0] rounded-xl px-4 py-3 text-[15px] text-[#4A4238] border border-[#E8DCC8]" placeholder="补货阈值">
+      </div>
+    </div>
+    <div class="flex gap-2">
+      <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl text-[14px] text-[#8FA888] bg-[#FBF7F0] transition-soft hover:bg-[#E8DCC8]/50">取消</button>
+      <button onclick="addItem()" class="flex-1 py-2.5 rounded-xl text-[14px] text-white bg-[#8FA888] transition-soft hover:bg-[#6E8B6B]">保存</button>
+    </div>
+  `);
+}
+function addItem() {
+  const name = document.getElementById('item-name').value.trim();
+  const category = document.getElementById('item-category').value.trim() || '其他';
+  const qty = parseFloat(document.getElementById('item-qty').value) || 0;
+  const threshold = parseFloat(document.getElementById('item-threshold').value) || 1;
+  if (!name) return;
+  const list = STORE.get('items', []);
+  list.push({ id: uid(), name, category, qty, threshold });
+  STORE.set('items', list);
+  closeModal();
+  renderItems();
+}
+function deleteItem(id) {
+  STORE.set('items', STORE.get('items', []).filter(x => x.id !== id));
+  renderItems();
+}
+function toggleRestock(id) {
+  const list = STORE.get('restock', []);
+  const r = list.find(x => x.id === id);
+  if (r) { r.done = !r.done; STORE.set('restock', list); renderItems(); }
+}
+
+/* ============================================================
+ * 模块8 日子收藏夹
+ * ============================================================ */
+function renderDiary() {
+  const diary = STORE.get('diary', []).slice().sort((a, b) => b.date.localeCompare(a.date));
+  document.getElementById('diary-list').innerHTML = diary.length ? diary.map(d => `
+    <div class="bg-[#FBF7F0] rounded-[16px] p-4 transition-soft hover:bg-[#F5EFE4] group">
+      <div class="flex items-start gap-3">
+        <div class="w-12 h-12 rounded-[12px] bg-gradient-to-br ${d.gradient || 'from-[#E8DCC8] to-[#D9C7A8]'} flex items-center justify-center text-[20px] shrink-0">${d.emoji || '📝'}</div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="text-[11px] text-[#B8A88A]">${d.date}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#E8DCC8]/60 text-[#6E8B6B]">${escapeHtml(d.mood)}</span>
+          </div>
+          <p class="text-[14px] font-medium text-[#4A4238]">${escapeHtml(d.title)}</p>
+          <p class="text-[12px] text-[#B8A88A] mt-1 line-clamp-2">${escapeHtml(d.summary)}</p>
+        </div>
+        <button onclick="deleteDiary('${d.id}')" class="text-[#D9C7A8] hover:text-[#D9A05B] transition-soft opacity-0 group-hover:opacity-100 shrink-0"><i class="fas fa-trash text-[12px]"></i></button>
+      </div>
+    </div>
+  `).join('') : '<p class="text-[13px] text-[#B8A88A] py-4 text-center">还没有日记，记录一下今天吧</p>';
+}
+function openDiaryModal() {
+  openModal(`
+    <h3 class="font-heading text-[17px] font-semibold text-[#4A4238] mb-4">写日记</h3>
+    <div class="space-y-3 mb-4">
+      <input id="diary-title" type="text" class="w-full bg-[#FBF7F0] rounded-xl px-4 py-3 text-[15px] text-[#4A4238] border border-[#E8DCC8]" placeholder="标题">
+      <select id="diary-mood" class="w-full bg-[#FBF7F0] rounded-xl px-4 py-3 text-[15px] text-[#4A4238] border border-[#E8DCC8]">
+        <option value="温暖">温暖</option>
+        <option value="平静">平静</option>
+        <option value="开心">开心</option>
+        <option value="疲惫">疲惫</option>
+        <option value="期待">期待</option>
+      </select>
+      <textarea id="diary-content" rows="4" class="w-full bg-[#FBF7F0] rounded-xl px-4 py-3 text-[15px] text-[#4A4238] border border-[#E8DCC8] resize-none" placeholder="今天发生了什么..."></textarea>
+    </div>
+    <div class="flex gap-2">
+      <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl text-[14px] text-[#8FA888] bg-[#FBF7F0] transition-soft hover:bg-[#E8DCC8]/50">取消</button>
+      <button onclick="addDiary()" class="flex-1 py-2.5 rounded-xl text-[14px] text-white bg-[#8FA888] transition-soft hover:bg-[#6E8B6B]">保存</button>
+    </div>
+  `);
+}
+function addDiary() {
+  const title = document.getElementById('diary-title').value.trim();
+  const mood = document.getElementById('diary-mood').value;
+  const content = document.getElementById('diary-content').value.trim();
+  if (!title || !content) return;
+  const emojis = { '温暖': '☀️', '平静': '🌿', '开心': '😊', '疲惫': '🌙', '期待': '✨' };
+  const gradients = {
+    '温暖': 'from-[#FBF0DC] to-[#E8DCC8]',
+    '平静': 'from-[#8FA888]/40 to-[#6E8B6B]/30',
+    '开心': 'from-[#FDF0E8] to-[#E8DCC8]',
+    '疲惫': 'from-[#E8E0F0] to-[#D9C7A8]',
+    '期待': 'from-[#E8F0E4] to-[#8FA888]/40'
+  };
+  const list = STORE.get('diary', []);
+  list.push({
+    id: uid(), date: TODAY_STR, title, mood,
+    summary: content.slice(0, 50), content,
+    emoji: emojis[mood] || '📝',
+    gradient: gradients[mood] || 'from-[#E8DCC8] to-[#D9C7A8]'
+  });
+  STORE.set('diary', list);
+  closeModal();
+  renderDiary();
+}
+function deleteDiary(id) {
+  STORE.set('diary', STORE.get('diary', []).filter(x => x.id !== id));
+  renderDiary();
+}
+
+/* ============================================================
+ * 数据备份 / 导入
+ * ============================================================ */
+function openBackupPanel() {
+  openModal(`
+    <h3 class="font-heading text-[17px] font-semibold text-[#4A4238] mb-2"><i class="fas fa-database text-[#8FA888] mr-2"></i>数据备份</h3>
+    <p class="text-[12px] text-[#B8A88A] mb-4 leading-relaxed">导出会把所有 haohao_ 开头的本地数据打包成 JSON 文件；导入会覆盖当前数据并刷新页面。换网址或换设备时可用它迁移。</p>
+    <div class="space-y-2.5 mb-4">
+      <button onclick="exportData()" class="w-full py-3 rounded-xl text-[14px] text-white bg-[#8FA888] transition-soft hover:bg-[#6E8B6B] flex items-center justify-center gap-2">
+        <i class="fas fa-download text-[13px]"></i>导出 JSON 文件
+      </button>
+      <label class="w-full py-3 rounded-xl text-[14px] text-[#6E8B6B] bg-[#FBF7F0] border border-[#E8DCC8] transition-soft hover:bg-[#E8DCC8]/50 flex items-center justify-center gap-2 cursor-pointer">
+        <i class="fas fa-upload text-[13px]"></i>导入 JSON 文件
+        <input id="import-file-input" type="file" accept="application/json,.json" class="hidden" onchange="importData(event)">
+      </label>
+    </div>
+    <button onclick="closeModal()" class="w-full py-2.5 rounded-xl text-[14px] text-[#8FA888] bg-[#FBF7F0] transition-soft hover:bg-[#E8DCC8]/50">关闭</button>
+  `);
+}
+
+function exportData() {
+  const data = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && key.startsWith(PREFIX)) {
+      data[key] = localStorage.getItem(key);
+    }
+  }
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `haohao-backup-${TODAY_STR}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('已导出备份文件');
+}
+
+function importData(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function (e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data || typeof data !== 'object') throw new Error('格式错误');
+      const keys = Object.keys(data);
+      if (!keys.length) throw new Error('空文件');
+      // 只接受 haohao_ 前缀的键
+      const validKeys = keys.filter(k => k.startsWith(PREFIX));
+      if (!validKeys.length) throw new Error('没有可导入的数据');
+      validKeys.forEach(k => {
+        const v = data[k];
+        localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+      });
+      showToast('导入成功，正在刷新…');
+      setTimeout(() => location.reload(), 600);
+    } catch (err) {
+      showToast('导入失败：' + (err.message || '文件格式不正确'));
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ============================================================
+ * PWA：安装引导 / 离线提示 / Service Worker 注册
+ * ============================================================ */
+let deferredPrompt = null;
+
+function isStandalone() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+function isIos() {
+  return /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+}
+
+function openPwaGuide(manual) {
+  if (!manual && isStandalone()) return;
+  const guide = document.getElementById('pwa-guide');
+  const panel = document.getElementById('pwa-guide-panel');
+  const iosSteps = document.getElementById('pwa-ios-steps');
+  const installBtn = document.getElementById('pwa-install-btn');
+  const desc = document.getElementById('pwa-guide-desc');
+
+  if (isIos()) {
+    iosSteps.classList.remove('hidden');
+    installBtn.classList.add('hidden');
+    desc.textContent = '添加到主屏幕后，像 App 一样打开，断网也能查看已保存的内容。';
+  } else if (deferredPrompt) {
+    iosSteps.classList.add('hidden');
+    installBtn.classList.remove('hidden');
+    desc.textContent = '添加到主屏幕后，像 App 一样打开，断网也能查看已保存的内容。';
+  } else {
+    iosSteps.classList.add('hidden');
+    installBtn.classList.add('hidden');
+    desc.textContent = '添加到主屏幕后，像 App 一样打开，断网也能查看已保存的内容。可在浏览器菜单中选择「添加到主屏幕」。';
+  }
+
+  guide.classList.remove('hidden');
+  requestAnimationFrame(() => panel.classList.add('open'));
+}
+
+function dismissPwaGuide() {
+  const guide = document.getElementById('pwa-guide');
+  const panel = document.getElementById('pwa-guide-panel');
+  panel.classList.remove('open');
+  setTimeout(() => guide.classList.add('hidden'), 320);
+  try { localStorage.setItem(PREFIX + 'pwa_guide_dismissed', '1'); } catch (e) {}
+}
+
+function triggerPwaInstall() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(() => {
+    deferredPrompt = null;
+    dismissPwaGuide();
+  }).catch(() => { deferredPrompt = null; });
+}
+
+function setupPwaGuide() {
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+  if (isStandalone()) return;
+  let dismissed = false;
+  try { dismissed = !!localStorage.getItem(PREFIX + 'pwa_guide_dismissed'); } catch (e) {}
+  if (!dismissed) {
+    setTimeout(() => openPwaGuide(false), 1500);
+  }
+}
+
+function setupOnlineStatus() {
+  const bar = document.getElementById('offline-bar');
+  function update() {
+    if (navigator.onLine) bar.classList.add('hidden');
+    else bar.classList.remove('hidden');
+  }
+  window.addEventListener('online', update);
+  window.addEventListener('offline', update);
+  update();
+}
+
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  // 相对路径注册，作用域自动为当前目录，适配 GitHub Pages 子路径
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {
+      // 注册失败不影响页面功能
+    });
+  });
+}
+
+/* ============================================================
+ * 初始化
+ * ============================================================ */
+initData();
+renderGreeting();
+renderHome();
+registerServiceWorker();
+setupPwaGuide();
+setupOnlineStatus();
+</script>
+</body>
+</html>
+```
+
+---
+
+### `manifest.webmanifest`
+
+```json
+{
+  "name": "好好过日子 · 生活管家",
+  "short_name": "好日子",
+  "description": "三餐、账本、家务、缴费、冰箱、身体、物品、日记，一站式打理日常小日子。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBF7F0",
+  "theme_color": "#8FA888",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
+```
+
+---
+
+### `sw.js`
+
+```js
+/* 好好过日子 · Service Worker
+ * 缓存版本：haohao-pwa-v2
+ * 策略：
+ *  - 导航请求（HTML）：network-first，失败回退缓存
+ *  - 静态资源：cache-first，后台更新
+ *  - 外部 CDN 请求：不缓存，直接放行（失败不影响本地功能）
+ */
+
+const CACHE_NAME = 'haohao-pwa-v2';
+
+// 预缓存列表：全部使用相对路径，适配 GitHub Pages 子路径
+const PRECACHE_URLS = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon.svg'
+];
+
+// 安装：预缓存核心资源
+self.addEventListener('install', function (event) {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(function (cache) {
+      // 逐个添加，单个失败不影响整体
+      return Promise.all(
+        PRECACHE_URLS.map(function (url) {
+          return cache.add(url).catch(function () { /* 忽略单个失败 */ });
+        })
+      );
+    }).then(function () {
+      return self.skipWaiting();
+    })
+  );
+});
+
+// 激活：清理旧版本缓存
+self.addEventListener('activate', function (event) {
+  event.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(
+        keys.filter(function (k) { return k !== CACHE_NAME; })
+            .map(function (k) { return caches.delete(k); })
+      );
+    }).then(function () {
+      return self.clients.claim();
+    })
+  );
+});
+
+// 判断是否同源
+function isSameOrigin(url) {
+  try {
+    return new URL(url).origin === self.location.origin;
+  } catch (e) {
+    return false;
+  }
+}
+
+// 判断是否导航请求
+function isNavigationRequest(request) {
+  return request.mode === 'navigate' ||
+    (request.method === 'GET' && request.headers.get('accept') &&
+     request.headers.get('accept').indexOf('text/html') !== -1);
+}
+
+// 抓取：导航 network-first，静态资源 cache-first
+self.addEventListener('fetch', function (event) {
+  const request = event.request;
+
+  // 只处理 GET
+  if (request.method !== 'GET') return;
+
+  // 外部 CDN 请求：直接放行，不缓存（避免缓存污染 / 失败）
+  if (!isSameOrigin(request.url)) {
+    return;
+  }
+
+  // 导航请求：network-first，失败回退缓存
+  if (isNavigationRequest(request)) {
+    event.respondWith(
+      fetch(request).then(function (response) {
+        if (response && response.status === 200) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(function (cache) {
+            cache.put(request, copy).catch(function () {});
+          });
+        }
+        return response;
+      }).catch(function () {
+        return caches.match(request).then(function (cached) {
+          if (cached) return cached;
+          // 兜底：返回缓存的首页
+          return caches.match('./index.html').then(function (indexCached) {
+            return indexCached || caches.match('./');
+          });
+        });
+      })
+    );
+    return;
+  }
+
+  // 静态资源：cache-first，后台更新
+  event.respondWith(
+    caches.match(request).then(function (cached) {
+      if (cached) {
+        // 后台更新
+        fetch(request).then(function (response) {
+          if (response && response.status === 200) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then(function (cache) {
+              cache.put(request, copy).catch(function () {});
+            });
+          }
+        }).catch(function () {});
+        return cached;
+      }
+      return fetch(request).then(function (response) {
+        if (response && response.status === 200) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(function (cache) {
+            cache.put(request, copy).catch(function () {});
+          });
+        }
+        return response;
+      }).catch(function () {
+        // 静态资源失败：返回空响应，避免报错
+        return new Response('', { status: 404, statusText: 'Not Found' });
+      });
+    })
+  );
+});
+```
+
+---
+
+### `icons/icon.svg`
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="好好过日子">
+  <!-- 奶油白圆角底 -->
+  <rect x="0" y="0" width="512" height="512" rx="112" ry="112" fill="#FBF7F0"/>
+  <!-- 细边框 -->
+  <rect x="6" y="6" width="500" height="500" rx="106" ry="106" fill="none" stroke="#E8DCC8" stroke-width="6"/>
+  <!-- 鼠尾草绿叶片 -->
+  <g transform="translate(256 214)">
+    <path d="M0 -102
+             C 76 -51, 76 51, 0 102
+             C -76 51, -76 -51, 0 -102 Z"
+          fill="#8FA888"/>
+    <!-- 叶脉 -->
+    <line x1="0" y1="-82" x2="0" y2="82" stroke="#FBF7F0" stroke-width="7" stroke-linecap="round"/>
+  </g>
+  <!-- 「好好」字样 -->
+  <text x="256" y="410" text-anchor="middle" dominant-baseline="middle"
+        font-family="'MiSans','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif"
+        font-size="82" font-weight="600" fill="#4A4238">好好</text>
+</svg>
+```
+
+---
+
+### `icons/ICON_NOTE.txt`
+
+```
+图标说明
+========
+
+本目录包含：
+- icon.svg       手写 SVG 主图标（奶油白圆角底 #FBF7F0、细边框 #E8DCC8、
+                 鼠尾草绿叶片 #8FA888、下方「好好」字样 #4A4238）
+- icon-192.png   192×192 PNG 图标（需自行生成）
+- icon-512.png   512×512 PNG 图标（需自行生成）
+
+为什么需要 PNG？
+----------------
+- Android / Chrome 的 PWA 安装提示、iOS 的 apple-touch-icon 都更偏好 PNG。
+- manifest.webmanifest 已同时引用 SVG（sizes: "any"）和 192/512 PNG，
+  浏览器会自动选择最合适的格式。
+
+如何生成 PNG？
+--------------
+方法一：在线工具（最简单）
+  1. 打开 https://realfavicongenerator.net/ 或 https://cloudconvert.com/svg-to-png
+  2. 上传本目录的 icon.svg
+  3. 分别导出 192×192 和 512×512 的 PNG
+  4. 命名为 icon-192.png 和 icon-512.png，放回本目录
+
+方法二：浏览器控制台（无需安装任何工具）
+  1. 用浏览器打开本项目的 index.html
+  2. 打开开发者工具 Console，粘贴以下代码并回车：
+     ------------------------------------------------------------
+     function makeIcon(size, filename) {
+       const c = document.createElement('canvas');
+       c.width = size; c.height = size;
+       const ctx = c.getContext('2d');
+       const r = size * 0.22;
+       ctx.fillStyle = '#FBF7F0';
+       ctx.beginPath();
+       ctx.moveTo(r, 0); ctx.lineTo(size - r, 0);
+       ctx.quadraticCurveTo(size, 0, size, r);
+       ctx.lineTo(size, size - r);
+       ctx.quadraticCurveTo(size, size, size - r, size);
+       ctx.lineTo(r, size);
+       ctx.quadraticCurveTo(0, size, 0, size - r);
+       ctx.lineTo(0, r);
+       ctx.quadraticCurveTo(0, 0, r, 0);
+       ctx.closePath(); ctx.fill();
+       ctx.strokeStyle = '#E8DCC8';
+       ctx.lineWidth = Math.max(1, size * 0.012);
+       ctx.stroke();
+       const cx = size * 0.5, cy = size * 0.42;
+       const leafW = size * 0.30, leafH = size * 0.40;
+       ctx.save(); ctx.translate(cx, cy);
+       ctx.fillStyle = '#8FA888';
+       ctx.beginPath();
+       ctx.moveTo(0, -leafH / 2);
+       ctx.bezierCurveTo(leafW / 2, -leafH / 4, leafW / 2, leafH / 4, 0, leafH / 2);
+       ctx.bezierCurveTo(-leafW / 2, leafH / 4, -leafW / 2, -leafH / 4, 0, -leafH / 2);
+       ctx.closePath(); ctx.fill();
+       ctx.strokeStyle = '#FBF7F0';
+       ctx.lineWidth = Math.max(1, size * 0.014);
+       ctx.beginPath();
+       ctx.moveTo(0, -leafH / 2 + size * 0.04);
+       ctx.lineTo(0, leafH / 2 - size * 0.04);
+       ctx.stroke(); ctx.restore();
+       ctx.fillStyle = '#4A4238';
+       ctx.font = '600 ' + Math.round(size * 0.16) + 'px "MiSans","Noto Sans SC",sans-serif';
+       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+       ctx.fillText('好好', size / 2, size * 0.80);
+       const a = document.createElement('a');
+       a.download = filename;
+       a.href = c.toDataURL('image/png');
+       a.click();
+     }
+     makeIcon(192, 'icon-192.png');
+     makeIcon(512, 'icon-512.png');
+     ------------------------------------------------------------
+  3. 浏览器会自动下载两个 PNG 文件，把它们放到本目录即可。
+
+方法三：命令行（需要 ImageMagick）
+  magick icon.svg -resize 192x192 icon-192.png
+  magick icon.svg -resize 512x512 icon-512.png
+
+注意
+----
+- 如果暂时没有 PNG，manifest 中的 SVG 图标（sizes: "any"）也能让 PWA 正常工作，
+  但 iOS 添加到主屏幕时可能显示默认图标，建议补上 PNG。
+- 生成 PNG 后无需修改任何代码，manifest 已引用好路径。
+```
+
+---
+
+### `.nojekyll`
+
+```text
+
+```
+
+（此文件为空文件，内容为 0 字节。在 GitHub 网页上创建时，文件名填 `.nojekyll`，内容留空即可。）
+
+---
+
+### `README.md`
+
+```markdown
+# 好好过日子 · 生活管家（PWA）
+
+一个移动端优先的生活管家 PWA：三餐、账本、家务、缴费、冰箱、身体、物品、日记，一站式打理日常小日子。所有数据保存在浏览器 `localStorage`（前缀 `haohao_`），支持导出/导入 JSON 备份，可安装到手机主屏幕并离线使用。
+
+## 目录结构
+
+```
+/
+├── index.html              # 主文件，包含全部功能
+├── manifest.webmanifest    # Web App Manifest
+├── sw.js                   # Service Worker
+├── icons/
+│   ├── icon.svg            # 手写 SVG 主图标
+│   ├── icon-192.png        # 192×192 PNG（需自行生成，见 icons/ICON_NOTE.txt）
+│   ├── icon-512.png        # 512×512 PNG（需自行生成，见 icons/ICON_NOTE.txt）
+│   └── ICON_NOTE.txt       # 图标生成说明
+├── .nojekyll               # 空文件，防止 GitHub Pages 走 Jekyll
+└── README.md               # 本文件
+```
+
+## 部署到 GitHub Pages
+
+### 方式一：网页上传（最简单）
+
+1. 在 GitHub 新建一个仓库（例如 `haohao`）。
+2. 进入仓库 → **Add file** → **Upload files**，把本项目所有文件按目录结构上传：
+   - `index.html`、`manifest.webmanifest`、`sw.js`、`.nojekyll`、`README.md` 放在根目录
+   - `icons/` 目录下的文件放在 `icons/` 目录
+3. 提交后进入仓库 **Settings** → **Pages**：
+   - **Source** 选择 `Deploy from a branch`
+   - **Branch** 选择 `main`（或 `master`），目录选 `/ (root)`
+   - 点击 **Save**
+4. 等待 1~2 分钟，访问 `https://你的用户名.github.io/仓库名/` 即可。
+
+### 方式二：命令行
+
+```bash
+git init
+git add .
+git commit -m "init: 好好过日子 PWA"
+git branch -M main
+git remote add origin https://github.com/你的用户名/仓库名.git
+git push -u origin main
+```
+
+然后在仓库 **Settings → Pages** 中开启 Pages（同上）。
+
+## 子路径适配说明
+
+本项目所有资源引用均为**相对路径**，可正常部署在 `https://用户名.github.io/仓库名/` 子路径下：
+
+- `index.html` 中：`./manifest.webmanifest`、`./icons/icon.svg`、`./icons/icon-192.png`
+- Service Worker 注册：`navigator.serviceWorker.register('./sw.js')`，作用域自动为当前目录
+- `manifest.webmanifest` 中：`start_url: "./"`、`scope: "./"`、`id: "./"`，图标路径均为 `./icons/...`
+- `sw.js` 预缓存列表全部为相对路径
+
+## 生成 PNG 图标
+
+`icons/` 目录中已提供手写 SVG 主图标 `icon.svg`。`manifest.webmanifest` 同时引用了 SVG（`sizes: "any"`）和 192/512 PNG。
+
+**iOS 添加到主屏幕需要 PNG 图标**，请按 `icons/ICON_NOTE.txt` 中的任一方法生成 `icon-192.png` 和 `icon-512.png` 并放入 `icons/` 目录。最简单的方式：
+
+1. 用浏览器打开部署后的页面
+2. 打开开发者工具 Console，粘贴 `icons/ICON_NOTE.txt` 中的脚本
+3. 浏览器会自动下载两个 PNG，放入 `icons/` 目录后重新提交即可
+
+如果暂时没有 PNG，PWA 仍可正常工作（SVG 图标会被使用），只是 iOS 主屏图标可能显示默认样式。
+
+## 功能清单
+
+- **首页**：今日三餐（点击编辑）、剩余预算环形进度、三件生活小事（行内编辑：点击文字进入 input，Enter 或失焦保存、Esc 取消，可勾选、可删除、可新增，最多 5 条）、办理提醒（按剩余天数排序，7 天内高亮）
+- **今天吃什么**：一周菜单点击可编辑、购物清单增删勾选
+- **小日子账本**：收支记录、分类统计、月度预算
+- **家务轮值表**：清洁任务、周期筛选、完成勾选刷新 lastDone
+- **生活缴费站**：房租/水电燃气/宽带/会员续费、日期与逾期天数、类型筛选
+- **冰箱库存簿**：食材录入、数量加减、保质期临期/过期标记与筛选
+- **身体照顾计划**：喝水 8 杯点击、睡眠记录、运动打卡、习惯勾选
+- **家庭物品档案**：日用品库存与阈值补货提醒、补货清单勾选、物品位置
+- **日子收藏夹**：日记增删、心情标签、emoji 与渐变封面
+- **数据备份**：更多菜单 → 数据备份，支持导出 JSON 文件（`haohao-backup-日期.json`）和导入 JSON 文件（覆盖写入并刷新），用于换网址/换设备迁移数据
+- **PWA**：首次进入展示「添加到主屏幕」引导抽屉（iOS 显示分享步骤，安卓有 `beforeinstallprompt` 时显示立即安装按钮），点「以后再说」记 dismissed；更多菜单里有「装进手机」可再次打开；离线时顶部显示离线提示条
+
+## 数据存储
+
+所有数据保存在浏览器 `localStorage`，键名以 `haohao_` 开头。首次进入会写入示例数据。清除浏览器数据会丢失本地记录，建议定期使用「数据备份」导出 JSON。
+
+## 缓存策略
+
+`sw.js` 缓存版本为 `haohao-pwa-v2`：
+
+- **导航请求（HTML）**：network-first，失败回退缓存
+- **静态资源**：cache-first，后台更新
+- **外部 CDN 请求**：不缓存，直接放行（离线时 CDN 失败不影响本地功能）
+
+更新代码后如需强制刷新缓存，可修改 `sw.js` 中的 `CACHE_NAME`（例如改为 `haohao-pwa-v3`）。
+
+## 本地预览
+
+Service Worker 需要 HTTPS 或 localhost 才能注册。本地预览可用：
+
+```bash
+# Python 3
+python -m http.server 8000
+
+# 或 Node.js
+npx serve .
+```
+
+然后访问 `http://localhost:8000/`。
+
+## 许可
+
+个人使用自由。祝好好过日子。
+```
